@@ -1,3 +1,4 @@
+import importlib.util
 import math
 import unittest
 
@@ -27,6 +28,18 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(actual["hit@1"], 0.25)
         self.assertEqual(actual["hit@10"], 0.5)
         self.assertEqual(actual["mrr@10"], 0.375)
+
+    @unittest.skipUnless(importlib.util.find_spec("snowballstemmer"), "Install requirements-api.txt for word forms")
+    def test_russian_stems_match_word_forms_and_skip_function_words(self):
+        documents = [("a", "Анализ имитационных моделей"), ("b", "Город на ладони")]
+        self.assertEqual(BM25(documents).search("имитационная модель"), [])
+        index = BM25(documents, tokenizer="russian_stems")
+        self.assertEqual([i for i, _ in index.search("имитационная модель")], ["a"])
+        self.assertEqual(index.search("влияние на"), [])
+
+    def test_unknown_tokenizer_rejected(self):
+        with self.assertRaises(ValueError):
+            BM25([("a", "кот")], tokenizer="typo")
 
     def test_duplicate_ids_rejected(self):
         with self.assertRaises(ValueError):

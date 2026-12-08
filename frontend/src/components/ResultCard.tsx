@@ -1,36 +1,68 @@
-import { normalize, terms } from "../text";
-import { formatScore, scoreLabel } from "../format";
-import type { Hit, Query } from "../models";
+import { useState } from "react";
+import { commonWords, wordBase } from "../text";
+import { errorMessage, formatDay, formatScore, levelLabel, scoreLabel, verdictLabel } from "../format";
+import { limits, verdicts } from "../models";
+import type { Decision, Hit, Query } from "../models";
+
+export type Decide = (hit: Hit, verdict: Decision["verdict"], comment: string) => Promise<void>;
 
 function Highlight({ text, words }: { text: string; words: Set<string> }) {
   return <>{text.split(/([\p{L}\p{N}]+)/u).map((part, index) =>
-    words.has(normalize(part)) ? <mark key={index}>{part}</mark> : part,
+    words.has(wordBase(part)) ? <mark key={index}>{part}</mark> : part,
   )}</>;
 }
 
 const origins = {
-  original: "Аннотация источника",
-  generated: "Аннотация · составлена автоматически",
-  unknown: "Аннотация · происхождение не указано",
-  missing: "Аннотация отсутствует",
+  original: "Описание из архива",
+  generated: "Описание · составлено автоматически",
+  unknown: "Описание · происхождение не указано",
+  missing: "Описания в архиве нет",
 };
 
-export function ResultCard({ hit, query, onAttach }: {
-  hit: Hit; query: Query; onAttach: (hit: Hit) => void;
+function DecisionForm({ hit, onDecide }: { hit: Hit; onDecide: Decide }) {
+  const [verdict, setVerdict] = useState(hit.decision?.verdict ?? null);
+  const [comment, setComment] = useState(hit.decision?.comment ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return <form className="decision-form" onSubmit={(event) => {
+    event.preventDefault();
+    if (!verdict) return;
+    setBusy(true);
+    setError("");
+    onDecide(hit, verdict, comment).catch((failure) => setError(errorMessage(failure))).finally(() => setBusy(false));
+  }}>
+    <fieldset>
+      <legend>Решение руководителя</legend>
+      <div className="choices">{verdicts.map((value) => <label key={value} className="choice">
+        <input type="radio" name={"verdict-" + hit.id} checked={verdict === value} onChange={() => setVerdict(value)} />
+        <span>{verdictLabel[value]}</span>
+      </label>)}</div>
+    </fieldset>
+    <label>Комментарий <span className="optional">· необязательно</span>
+      <input value={comment} maxLength={limits.comment} onChange={(event) => setComment(event.target.value)} /></label>
+    <button type="submit" className="secondary" disabled={busy || !verdict}>{busy ? "Сохраняем…" : "Сохранить решение"}</button>
+    {error && <p className="error" role="alert">{error}</p>}
+  </form>;
+}
+
+export function ResultCard({ hit, rank, query, yearText, onAttach, onDecide }: {
+  hit: Hit; rank: number; query: Query; yearText: (year: number) => string; onAttach: (hit: Hit) => void; onDecide: Decide | null;
 }) {
-  const queryWords = terms(query.title + " " + (query.annotation ?? ""));
-  const words = new Set([...terms(hit.title)].filter((word) => queryWords.has(word)));
+  const words = commonWords(query.title + " " + (query.annotation ?? ""), hit.title + " " + (hit.annotation ?? ""));
   return <li className="result">
+    <span className="rank" aria-hidden="true">{String(rank).padStart(2, "0")}</span>
     <div className="result-top">
       <div>
         <h3>{hit.title}</h3>
-        <p className="metadata">{[hit.metadata.year, hit.metadata.department].filter(Boolean).join(" · ") || "Метаданные не указаны"}</p>
+        <p className="metadata">{[hit.metadata.year && yearText(hit.metadata.year), hit.metadata.department, hit.metadata.program].filter(Boolean).join(" · ") || "Метаданные не указаны"}</p>
       </div>
-      <div className="score">
+      {hit.similarity ? <span className={"level level-" + hit.similarity}>{levelLabel[hit.similarity]}</span> : <div className="score">
         <strong>{formatScore(hit.score, hit.score_type)}</strong>
         <small>{scoreLabel[hit.score_type]}</small>
-      </div>
+      </div>}
     </div>
+    {hit.decision && <p className="decision-note">Решение руководителя: <strong>{verdictLabel[hit.decision.verdict].toLocaleLowerCase("ru")}</strong>
+      {" · " + formatDay(hit.decision.decided_at)}{hit.decision.comment && " · " + hit.decision.comment}</p>}
     <details className="comparison">
       <summary>
         <span className="when-closed">Сравнить</span>
@@ -40,21 +72,23 @@ export function ResultCard({ hit, query, onAttach }: {
       <div className="compare-body">
         <div className="parallel">
           <section>
-            <h4>Проверяемая тема</h4>
+            <h4>Ваша тема</h4>
             <p className="pair-title"><Highlight text={query.title} words={words} /></p>
-            <p className="annotation-note">{query.annotation ? "Аннотация темы" : "Аннотация не добавлена"}</p>
+            <p className="annotation-note">{query.annotation ? "Описание темы" : "Описание не добавлено"}</p>
             {query.annotation && <p className="pair-annotation"><Highlight text={query.annotation} words={words} /></p>}
           </section>
           <section>
-            <h4>Тема из каталога</h4>
+            <h4>Проект из архива</h4>
             <p className="pair-title"><Highlight text={hit.title} words={words} /></p>
             <p className="annotation-note">{origins[hit.annotation_origin]}</p>
-            {hit.annotation && <p className="pair-annotation">{hit.annotation}</p>}
+            {hit.annotation && <p className="pair-annotation"><Highlight text={hit.annotation} words={words} /></p>}
             {hit.metadata.source_url && <a className="source-link" href={hit.metadata.source_url}
               target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Открыть источник</a>}
           </section>
         </div>
-        <p className="explanation hint">Общие слова выделены для сравнения формулировок.</p>
+        <p className="explanation hint">{words.size ? "Выделены общие слова, в том числе в разных формах."
+          : "Общих слов нет: проект найден по смыслу."}</p>
+        {onDecide && <DecisionForm hit={hit} onDecide={onDecide} />}
         <button type="button" className="text-button" onClick={() => onAttach(hit)}>Прикрепить к моей работе</button>
       </div>
     </details>

@@ -1,7 +1,7 @@
 {
-  "corpus_config": "configs/corpus-example.json",
+  "corpus_config": "configs/corpus.json",
   "method": "hybrid",
-  "bm25_config": "configs/bm25.json",
+  "bm25_config": "configs/bm25-russian.json",
   "dense_config": "configs/dense-e5.json",
   "rrf_config": "configs/hybrid-rrf.json",
   "reranker_config": "configs/reranker.json",

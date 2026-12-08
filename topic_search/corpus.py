@@ -1,4 +1,4 @@
-"""Map external JSON, JSONL or CSV records to a validated topic corpus."""
+"""Map a SQLite archive or external JSON, JSONL and CSV records to a validated topic corpus."""
 
 import csv
 import json
@@ -79,9 +79,11 @@ def from_records(records, config):
             if config.get("include_annotation", False):
                 text += "\n\n" + annotation
         metadata = {name:row.get(source) for name,source in metadata_fields.items()}
-        if any(v is not None and type(v) not in (str,int,float,bool) for v in metadata.values()):
-            raise ValueError(f"Record {number}: metadata values must be scalar or null")
-        if any(type(v) is float and not math.isfinite(v) for v in metadata.values()):
+        # A list means several values at once, such as the years in which a project was announced.
+        flat = [item for v in metadata.values() for item in (v if isinstance(v, list) else [v])]
+        if any(v is not None and type(v) not in (str,int,float,bool) for v in flat):
+            raise ValueError(f"Record {number}: metadata values must be scalar, null or a list of scalars")
+        if any(type(v) is float and not math.isfinite(v) for v in flat):
             raise ValueError(f"Record {number}: metadata numbers must be finite")
         topics.append(Topic(doc_id, title, text, metadata, annotation, origin))
     if not topics:
@@ -92,6 +94,9 @@ def from_records(records, config):
 def load_corpus(config, root):
     path = Path(root) / config["path"]
     suffix = path.suffix.lower()
+    from topic_search import database  # imported here so that python -m topic_search.database is not loaded twice
+    if suffix in database.SUFFIXES:
+        return from_records(database.load_records(path), config)
     with path.open(encoding="utf-8-sig", newline="") as stream:
         if suffix == ".json":
             records = json.load(stream)
@@ -109,5 +114,5 @@ def load_corpus(config, root):
             if any(None in row for row in records):
                 raise ValueError("CSV row contains more values than the header")
         else:
-            raise ValueError("Supported corpus formats: JSON, JSONL, CSV")
+            raise ValueError("Supported corpus formats: SQLite, JSON, JSONL, CSV")
     return from_records(records, config)

@@ -26,6 +26,7 @@ export const demoFilters: FilterOptions = {
   years: [...new Set(demoTopics.flatMap((topic) => topic.metadata.year ? [topic.metadata.year] : []))].sort((a, b) => b - a),
   score_type: "word_overlap",
   candidate_limit: 50,
+  decisions_enabled: false,
 };
 
 export function demoSearch(query: Query): SearchResult {
@@ -37,7 +38,7 @@ export function demoSearch(query: Query): SearchResult {
   );
   const hits = eligible.map((topic) => {
     const score = Math.max(overlap(title, terms(topic.title)), overlap(extended, terms(topic.title)));
-    return { ...topic, score, score_type: "word_overlap" as const, retrieval_score: score, retrieval_score_type: "word_overlap" as const };
+    return { ...topic, similarity: null, decision: null, score, score_type: "word_overlap" as const, retrieval_score: score, retrieval_score_type: "word_overlap" as const };
   }).filter((hit) => hit.score > 0).sort((a, b) => b.score - a.score || collator.compare(a.id, b.id)).slice(0, 50);
   return {
     api_version: "1.0", search_id: newId(), query,

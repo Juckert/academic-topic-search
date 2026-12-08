@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { backendScoreSchema, filterOptionsSchema, querySchema, resultSchema } from "./models";
-import type { FilterOptions, Query, SearchResult } from "./models";
+import { backendScoreSchema, decisionSchema, filterOptionsSchema, importReportSchema, projectSchema, querySchema, resultSchema } from "./models";
+import type { Decision, FilterOptions, ImportReport, NewProject, Project, Query, SearchResult } from "./models";
 
 export class ApiError extends Error {
   constructor(message: string, readonly code: string) {
@@ -30,9 +30,9 @@ const apiFiltersSchema = filterOptionsSchema.extend({ score_type: backendScoreSc
 export function validateResult(value: unknown, query: Query): SearchResult {
   const result = apiResultSchema.parse(value);
   const retrievalType = { bm25: "bm25", dense: "cosine", hybrid: "rrf" }[result.method];
-  const expectedType = result.reranker_enabled ? "reranker_logit" : retrievalType;
+  const expectedTypes = result.reranker_enabled ? ["reranker_logit"] : [retrievalType, "similarity"];
   const ids = new Set(result.hits.map((hit) => hit.id));
-  if (result.score_type !== expectedType || ids.size !== result.hits.length ||
+  if (!expectedTypes.includes(result.score_type) || ids.size !== result.hits.length ||
       result.hits.length !== result.candidate_count ||
       result.candidate_count > result.candidate_limit ||
       result.candidate_count > result.eligible_documents ||
@@ -45,6 +45,7 @@ export function validateResult(value: unknown, query: Query): SearchResult {
     if (hit.score_type !== result.score_type || hit.retrieval_score_type !== retrievalType ||
         (index > 0 && hit.score > result.hits[index - 1].score) ||
         !validScore(hit.score, hit.score_type) || !validScore(hit.retrieval_score, hit.retrieval_score_type) ||
+        (hit.similarity !== null) !== (result.score_type === "similarity") ||
         (hit.annotation === null) !== (hit.annotation_origin === "missing")) {
       throw new ApiError("Оценки или порядок результатов противоречат контракту.", "invalid_response");
     }
@@ -59,7 +60,7 @@ export function validateResult(value: unknown, query: Query): SearchResult {
 
 function validScore(score: number, type: string): boolean {
   if (type === "bm25" || type === "rrf") return score >= 0;
-  if (type === "cosine") return score >= -1.000001 && score <= 1.000001;
+  if (type === "cosine" || type === "similarity") return score >= -1.000001 && score <= 1.000001;
   return Number.isFinite(score);
 }
 
@@ -91,33 +92,42 @@ async function readJson(response: Response): Promise<unknown> {
   return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(combined));
 }
 
-async function request(path: string, body?: Query, signal?: AbortSignal): Promise<unknown> {
+interface Options { method?: string; type?: string; seconds?: number }
+const serverError = z.object({ error: z.object({ message: z.string().min(1).max(300) }) });
+
+/** The archive explains in the answer what is wrong; the search keeps its own short messages. */
+async function explained(response: Response): Promise<string | null> {
+  try { return serverError.parse(await readJson(response)).error.message; } catch { return null; }
+}
+
+async function request(path: string, body?: unknown, signal?: AbortSignal, { method, type, seconds = 30 }: Options = {}): Promise<unknown> {
   const controller = new AbortController();
   const cancel = () => controller.abort(signal?.reason);
   if (signal?.aborted) cancel();
   signal?.addEventListener("abort", cancel, { once: true });
-  const timeout = setTimeout(() => controller.abort(new DOMException("Timeout", "TimeoutError")), 30000);
+  const timeout = setTimeout(() => controller.abort(new DOMException("Timeout", "TimeoutError")), seconds * 1000);
   try {
     const response = await fetch(new URL(path, baseUrl), {
-      method: body ? "POST" : "GET",
-      headers: body ? { "Content-Type": "application/json", Accept: "application/json" } : { Accept: "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
+      method: method ?? (body ? "POST" : "GET"),
+      headers: body ? { "Content-Type": type ?? "application/json", Accept: "application/json" } : { Accept: "application/json" },
+      body: body instanceof Blob ? body : body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
       credentials: "omit",
       redirect: "error",
       cache: "no-store",
     });
     if (!response.ok) {
-      const message = response.status === 422 ? "Проверьте длину текста и значения фильтров."
+      const message = /^(?:projects|import)/.test(path) && await explained(response) || (response.status === 422 ? "Проверьте длину текста и значения фильтров."
+        : response.status === 404 && path === "decisions" ? "Проверка устарела. Повторите поиск и примите решение снова."
         : response.status === 503 ? "Поиск временно недоступен. Повторите попытку позже."
-        : "Сервер не выполнил запрос. Повторите попытку.";
+        : "Сервер не выполнил запрос. Повторите попытку.");
       throw new ApiError(message, "http_" + response.status);
     }
     return await readJson(response);
   } catch (error) {
     if (controller.signal.aborted) {
       if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      throw new ApiError("Время ожидания поиска истекло. Повторите попытку.", "timeout");
+      throw new ApiError("Время ожидания истекло. Повторите попытку.", "timeout");
     }
     if (error instanceof ApiError) throw error;
     if (error instanceof SyntaxError || error instanceof TypeError && !(error.message.includes("fetch"))) {
@@ -158,4 +168,50 @@ export async function searchTopics(input: Query, signal: AbortSignal): Promise<S
     if (error instanceof z.ZodError) throw new ApiError("Поисковый ответ не соответствует контракту API.", "invalid_response");
     throw error;
   }
+}
+
+const savedDecisionSchema = z.object({ project_id: z.string(), decision: decisionSchema });
+
+export async function saveDecision(searchId: string, projectId: string, verdict: Decision["verdict"], comment: string): Promise<Decision> {
+  try {
+    const saved = savedDecisionSchema.parse(await request("decisions", {
+      search_id: searchId, project_id: projectId, verdict, comment: comment.trim() || null,
+    }));
+    if (saved.project_id !== projectId) throw new ApiError("Ответ относится к другой работе.", "invalid_response");
+    return saved.decision;
+  } catch (error) {
+    if (error instanceof z.ZodError) throw new ApiError("Ответ о решении не соответствует контракту API.", "invalid_response");
+    throw error;
+  }
+}
+
+async function checked<T>(schema: z.ZodType<T>, answer: Promise<unknown>): Promise<T> {
+  try {
+    return schema.parse(await answer);
+  } catch (error) {
+    if (error instanceof z.ZodError) throw new ApiError("Ответ архива не соответствует контракту API.", "invalid_response");
+    throw error;
+  }
+}
+
+export async function loadArchive(signal?: AbortSignal): Promise<Project[]> {
+  return (await checked(z.object({ projects: z.array(projectSchema) }), request("projects", undefined, signal))).projects;
+}
+
+export async function addProject({ title, year, ...texts }: NewProject): Promise<{ project_id: string; new_project: boolean }> {
+  const filled = Object.fromEntries(Object.entries(texts).map(([name, value]) => [name, value.trim() || null]));
+  return checked(z.object({ project_id: z.string(), new_project: z.boolean() }), request("projects", { title: title.trim(), year, ...filled }));
+}
+
+export async function removeProject(id: string): Promise<void> {
+  await request("projects/" + encodeURIComponent(id), undefined, undefined, { method: "DELETE" });
+}
+
+export const excelType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+export const templateUrl = String(new URL("import/template", baseUrl));
+
+/** Without apply the server only says what the table would add. */
+export async function importExcel(file: File, apply: boolean): Promise<ImportReport> {
+  const params = new URLSearchParams({ name: file.name.slice(0, 200) || "Таблица Excel", apply: String(apply) });
+  return checked(importReportSchema, request("import?" + params, file, undefined, { type: excelType, seconds: 180 }));
 }

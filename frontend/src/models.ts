@@ -1,8 +1,15 @@
 import { z } from "zod";
 
-export const limits = { title: 500, annotation: 3498, candidates: 50 } as const;
-export const backendScoreSchema = z.enum(["bm25", "cosine", "rrf", "reranker_logit"]);
-export const scoreSchema = z.enum(["bm25", "cosine", "rrf", "reranker_logit", "word_overlap"]);
+export const limits = { title: 500, annotation: 3498, comment: 1000, text: 3500, program: 300, candidates: 50 } as const;
+export const backendScoreSchema = z.enum(["bm25", "cosine", "rrf", "reranker_logit", "similarity"]);
+export const scoreSchema = z.enum([...backendScoreSchema.options, "word_overlap"]);
+export const levelSchema = z.enum(["exact", "high", "review", "low"]);
+export const verdicts = ["analog", "development", "not_analog"] as const;
+export const decisionSchema = z.object({
+  verdict: z.enum(verdicts),
+  comment: z.string().max(limits.comment).nullable(),
+  decided_at: z.string().max(64),
+});
 export const filtersSchema = z.object({
   department: z.string().min(1).max(300).nullable(),
   year: z.number().int().min(1900).max(2200).nullable(),
@@ -47,6 +54,9 @@ export const hitSchema = topicSchema.extend({
   score_type: scoreSchema,
   retrieval_score: z.number().finite(),
   retrieval_score_type: scoreSchema,
+  // Absent in snapshots saved by earlier versions.
+  similarity: levelSchema.nullable().default(null),
+  decision: decisionSchema.nullable().default(null),
 });
 export const resultSchema = z.object({
   api_version: z.literal("1.0"),
@@ -75,14 +85,43 @@ export const filterOptionsSchema = z.object({
   years: z.array(z.number().int().min(1900).max(2200)).max(301),
   score_type: scoreSchema,
   candidate_limit: z.number().int().min(1).max(limits.candidates),
+  decisions_enabled: z.boolean().default(false),
 });
+export const projectSchema = z.object({
+  id: z.string().min(1).max(128),
+  title: z.string().min(1).max(500),
+  years: z.array(z.number().int()),
+  goal: z.string().nullable(),
+  result: z.string().nullable(),
+  description: z.string().nullable(),
+  criteria: z.string().nullable(),
+  program: z.string().nullable(),
+  work_type: z.string().nullable(),
+  complexity: z.string().nullable(),
+  sources: z.array(z.string()),
+  removable: z.enum(["project", "cards"]).nullable(),
+});
+export const importReportSchema = z.object({
+  applied: z.boolean(),
+  new_projects: z.number().int(),
+  new_cards: z.number().int(),
+  repeats: z.number().int(),
+  problems: z.number().int(),
+  new_titles: z.array(z.string()),
+  problem_rows: z.array(z.object({ row: z.number().int(), message: z.string() })),
+});
+export type Project = z.infer<typeof projectSchema>;
+export type ImportReport = z.infer<typeof importReportSchema>;
+export interface NewProject { title: string; year: number; goal: string; result: string; description: string; program: string }
 export type Query = z.infer<typeof querySchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Hit = z.infer<typeof hitSchema>;
 export type SearchResult = z.infer<typeof resultSchema>;
 export type FilterOptions = z.infer<typeof filterOptionsSchema>;
 export type ScoreType = z.infer<typeof scoreSchema>;
-export type Page = "search" | "history" | "works" | "profile";
+export type Level = z.infer<typeof levelSchema>;
+export type Decision = z.infer<typeof decisionSchema>;
+export type Page = "search" | "archive" | "history" | "works" | "profile";
 
 export const viewSchema = z.object({
   minimumScore: z.number().finite().nullable(),
@@ -105,6 +144,7 @@ export const historySchema = z.object({
 export const settingsSchema = z.object({
   department: z.string().nullable(),
   keepHistory: z.boolean(),
+  expert: z.boolean().default(false),
 });
 export const librarySchema = z.object({
   schema_version: z.literal(2),
@@ -124,7 +164,7 @@ export const emptyQuery = (department: string | null = null): Query => ({
 });
 export const emptyLibrary = (): Library => ({
   schema_version: 2,
-  settings: { department: null, keepHistory: true },
+  settings: { department: null, keepHistory: true, expert: false },
   drafts: [], history: [],
 });
 export const sameText = (a: Query, b: Query) =>

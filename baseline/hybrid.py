@@ -32,7 +32,7 @@ class HybridSearch:
             raise ValueError("Unsupported tie breaker")
         reciprocal_rank_fusion([[], []], config["rrf_k"], config["weights"])
         self.config = config
-        self.bm25 = BM25(documents, bm25_config["k1"], bm25_config["b"])
+        self.bm25 = BM25(documents, **bm25_config)
         self.dense = DenseSearch(documents, dense_config)
         self.last_trace = None
 

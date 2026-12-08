@@ -1,0 +1,12 @@
+{
+  "corpus_config": "configs/corpus.json",
+  "method": "bm25",
+  "pipeline_version": "bm25-1",
+  "bm25_config": "configs/bm25-russian.json",
+  "dense_config": "configs/dense-e5.json",
+  "rrf_config": "configs/hybrid-rrf.json",
+  "reranker_config": null,
+  "candidate_limit": 20,
+  "top_k": 5,
+  "threshold": null
+}

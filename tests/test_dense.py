@@ -32,6 +32,29 @@ class DenseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             index.search_vector([1, 0, 0])
 
+    def test_document_vectors_are_reused_until_texts_or_model_change(self):
+        import tempfile
+        from pathlib import Path
+        import numpy as np
+        from baseline.dense import DenseSearch
+        with tempfile.TemporaryDirectory() as folder:
+            search, calls = object.__new__(DenseSearch), []
+            search.config = {"document_prefix": "passage: ", "cache_dir": folder, "max_length": 8, "pooling": "mean", "dimensions": 2}
+            search.model_manifest = {"sha256": {"model": "1"}}
+            search.encode = lambda texts, prefix: calls.append(texts) or np.ones((len(texts), 2), dtype=np.float32)
+            first = search.document_vectors(["а", "б"])
+            self.assertTrue(np.array_equal(search.document_vectors(["а", "б"]), first))
+            self.assertEqual(len(calls), 1)
+            search.document_vectors(["а", "в"])
+            search.model_manifest = {"sha256": {"model": "2"}}
+            search.document_vectors(["а", "б"])
+            self.assertEqual(len(calls), 3)
+            for path in Path(folder).iterdir():
+                path.write_bytes(b"damaged")
+            search.document_vectors(["а", "б"])
+            self.assertEqual(len(calls), 4)
+            self.assertFalse(list(Path(folder).glob("*.tmp")))
+
 
 if __name__ == "__main__":
     unittest.main()

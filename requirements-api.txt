@@ -1,4 +1,7 @@
 # HTTP API over SearchPipeline (topic_search.api). httpx2 is needed only for tests.
 fastapi==0.162.5
 uvicorn==0.54.0
+snowballstemmer==3.2.1
+openpyxl==3.1.5
+defusedxml==0.7.1
 httpx2==2.16.0

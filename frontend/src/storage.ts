@@ -35,7 +35,7 @@ export function migrateLibrary(value: unknown, catalog: Map<string, Topic>): Lib
   const history = old.history.map((entry) => {
     const query = convertQuery(entry.query);
     const hits = entry.hits.map(([id, percent]) => ({
-      ...getTopic(id), score: percent / 100, score_type: "word_overlap" as const,
+      ...getTopic(id), similarity: null, decision: null, score: percent / 100, score_type: "word_overlap" as const,
       retrieval_score: percent / 100, retrieval_score_type: "word_overlap" as const,
     }));
     const result: SearchResult = {

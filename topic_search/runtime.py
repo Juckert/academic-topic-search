@@ -13,7 +13,7 @@ def resolve_device(requested, torch):
     if requested == "auto" and not available:
         return torch.device("cpu")
     if not available:
-        raise ValueError("CUDA requested but unavailable. Install the CUDA PyTorch build and check the NVIDIA driver; see docs/LOCAL_GPU.md")
+        raise ValueError("CUDA requested but unavailable. Install the CUDA PyTorch build and check the NVIDIA driver; see docs/LOCAL_RUN.md")
     index = int(requested.split(":")[1]) if ":" in requested else 0
     if index >= torch.cuda.device_count():
         raise ValueError(f"CUDA device {index} does not exist")
