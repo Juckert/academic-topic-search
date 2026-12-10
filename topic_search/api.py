@@ -313,7 +313,7 @@ def create_app(config_path="configs/search.json", *, device=None, pipeline=None,
         if archive is None or state["pipeline"] is None:
             return no_archive()
         card = {**body.model_dump(exclude={"year"}), "study_year": body.year}
-        added = change_archive(lambda: database.add_cards(archive, [card], "Добавлено на сайте"))[0]
+        added = change_archive(lambda: database.add_cards(archive, [card], "Добавлено на сайте", fill=False))[0]
         if added["kind"] == "repeat":
             return error(409, "already_exists", "Проект с таким названием за этот учебный год уже есть в архиве.", "title")
         return {"api_version": API_VERSION, "project_id": added["project_id"], "new_project": added["kind"] == "project"}
@@ -344,7 +344,7 @@ def create_app(config_path="configs/search.json", *, device=None, pipeline=None,
         report = change_archive(add) if apply and cards else add()
         titles = {kind: [item["title"] for item in report if item["kind"] == kind] for kind in ("project", "card", "repeat")}
         return {"api_version": API_VERSION, "applied": apply, "new_projects": len(titles["project"]), "new_cards": len(titles["card"]),
-                "repeats": len(titles["repeat"]), "problems": len(problems),
+                "repeats": len(titles["repeat"]), "fuller_texts": sum(item["fuller"] for item in report), "problems": len(problems),
                 "new_titles": titles["project"][:LISTED], "problem_rows": problems[:LISTED]}
 
     # The type is checked because a browser never sends it to another site without asking that site first.

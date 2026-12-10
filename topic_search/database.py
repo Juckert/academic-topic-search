@@ -163,11 +163,20 @@ def load_records(path):
     return records
 
 
-def add_cards(path, cards, source, *, dry_run=False):
+def fullness(card):
+    """How much a card says about its project."""
+    return sum(len(card[name] or "") for name in TEXT_FIELDS)
+
+
+def add_cards(path, cards, source, *, dry_run=False, fill=True):
     """Add cards: dicts with title, study_year and optional card fields. Returns what each of them became.
 
     A card with a known title joins that project, unless the project already has a card of that year.
     kind: "project" — a new project, "card" — another year of a known project, "repeat" — already in the archive.
+    One project is often announced in several copies of a card that lost different parts when scanned.
+    So with fill a repeat gives its texts to the added card of that year if it says more ("fuller": True);
+    fields the repeat lacks keep their values.
+    The original archive does not change.
     """
     rows = []
     for card in cards:
@@ -183,12 +192,14 @@ def add_cards(path, cards, source, *, dry_run=False):
         rows.append({"title": title, "study_year": year, "source_location": _text(card.get("source_location"), where), **fields})
 
     with connect(path) as db:
-        known, years, main_text = {}, {}, {}
-        for row in db.execute("SELECT p.id, p.title, c.title_original, c.study_year, c.is_main, c.goal, c.result, c.description "
-                              "FROM project AS p JOIN card AS c ON c.project_id = p.id ORDER BY p.id"):
+        known, years, main_text, year_cards = {}, {}, {}, {}
+        for row in db.execute("SELECT p.id, p.title, c.id AS card_id, c.title_original, c.study_year, c.is_main, c.goal, c.result, "
+                              "c.description, c.added_at FROM project AS p JOIN card AS c ON c.project_id = p.id ORDER BY p.id"):
             known.setdefault(title_key(row["title"]), row["id"])
             known.setdefault(title_key(row["title_original"]), row["id"])
             years.setdefault(row["id"], set()).add(row["study_year"])
+            year_cards.setdefault((row["id"], row["study_year"]), []).append(
+                {"id": row["card_id"], "added": row["added_at"] is not None, "size": fullness(row)})
             if row["is_main"]:
                 main_text[row["id"]] = any(row[name] for name in TEXT_FIELDS)
         number = max((int(i[1:]) for i in years if re.fullmatch("P[0-9]+", i)), default=0)
@@ -202,9 +213,22 @@ def add_cards(path, cards, source, *, dry_run=False):
                 years[project_id] = set()
             else:
                 kind = "repeat" if row["study_year"] in years[project_id] else "card"
-            report.append({"kind": kind, "project_id": project_id, "title": row["title"], "study_year": row["study_year"]})
+            same = year_cards.setdefault((project_id, row["study_year"]), [])
+            fuller = kind == "repeat" and fill and len(same) == 1 and same[0]["added"] and fullness(row) > same[0]["size"]
+            report.append({"kind": kind, "project_id": project_id, "title": row["title"], "study_year": row["study_year"], "fuller": fuller})
             if kind == "repeat":
+                if fuller:
+                    same[0]["size"] = fullness(row)
+                    becomes_main = not main_text[project_id]
+                    main_text[project_id] = True
+                    if not dry_run:
+                        names = [*TEXT_LIMITS, "source_location"]
+                        db.execute(f"UPDATE card SET {', '.join(f'{name} = coalesce(:{name}, {name})' for name in names)} WHERE id = :id",
+                                   {**{name: row[name] for name in names}, "id": same[0]["id"]})
+                        if becomes_main:
+                            db.execute("UPDATE card SET is_main = (id = ?) WHERE project_id = ?", (same[0]["id"], project_id))
                 continue
+            same.append({"id": f"{row['study_year']}-{project_id}", "added": True, "size": fullness(row)})
             years[project_id].add(row["study_year"])
             # The first card with a text speaks for the project.
             is_main = kind == "project" or has_text and not main_text[project_id]
@@ -341,6 +365,7 @@ def main(argv=None):
             report = add_cards(args.db, cards, args.source.name, dry_run=args.dry_run)
             for kind, label in (("project", "new projects"), ("card", "new cards of known projects"), ("repeat", "already in the archive")):
                 print(f"{label}: {sum(item['kind'] == kind for item in report)}")
+            print(f"repeats with a fuller text: {sum(item['fuller'] for item in report)}")
             for problem in problems:
                 print(f"row {problem['row']}: {problem['message']}")
             if args.dry_run:

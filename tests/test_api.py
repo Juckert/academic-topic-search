@@ -245,17 +245,18 @@ class ApiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             self.client, path = self.decision_client(folder)
             data = table([["Учебный год", "Название проекта", "Цель"], ["2026/2027", "Дрон-курьер", "Доставка"], ["2025/2026", "мобильный РОБОТ", None],
-                          ["2026/2027", "Мобильный робот", None], ["потом", "Без года", None]])
+                          ["2026/2027", "Мобильный робот", None], ["потом", "Без года", None],
+                          ["2026/2027", "Дрон-курьер", "Доставка посылок"]])
             def send(query="", **extra):
                 return self.client.post("/api/v1/import" + query, **{"content": data, "headers": {"content-type": XLSX}, **extra})
             preview = send().json()
-            self.assertEqual([preview[k] for k in ("applied", "new_projects", "new_cards", "repeats", "problems")], [False, 1, 1, 1, 1])
+            self.assertEqual([preview[k] for k in ("applied", "new_projects", "new_cards", "repeats", "fuller_texts", "problems")], [False, 1, 1, 2, 1, 1])
             self.assertEqual((preview["new_titles"], preview["problem_rows"][0]["row"]), (["Дрон-курьер"], 5))
             self.assertEqual(stats(path)["projects"], 2)
             self.assertTrue(send("?apply=true&name=новые.xlsx").json()["applied"])
             self.assertEqual([h["title"] for h in self.search("курьер").json()["hits"]], ["Дрон-курьер"])
             self.assertEqual((stats(path)["projects"], stats(path)["cards"]), (3, 4))
-            self.assertEqual(send("?apply=true").json()["repeats"], 3)
+            self.assertEqual([send("?apply=true").json()[k] for k in ("repeats", "fuller_texts")], [4, 0])
             self.assertEqual(stats(path)["cards"], 4)
             for extra in ({"content": b"not a table"}, {"headers": {"content-type": "text/plain"}}, {"content": table([["Имя"], ["Тема"]])}):
                 response = send(**extra)

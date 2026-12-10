@@ -55,6 +55,7 @@ class DenseSearch:
         self.query_encoding_ms = 0.0
         self.ranking_ms = 0.0
         self.query_count = 0
+        self.last_query = None
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
         os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -134,12 +135,21 @@ class DenseSearch:
             raise ValueError("Unexpected embedding shape or nonfinite values")
         return output
 
-    def search(self, query, limit=10):
-        if not query.strip():
-            return []
+    def query_vector(self, query):
+        """Vector of a search query. The last one is kept: the similarity step needs the query just searched."""
+        last = self.last_query
+        if last is not None and last[0] == query:
+            return last[1]
         start = time.perf_counter()
         vector = self.encode([query], self.config["query_prefix"])[0]
         self.query_encoding_ms += (time.perf_counter() - start) * 1000
+        self.last_query = (query, vector)
+        return vector
+
+    def search(self, query, limit=10):
+        if not query.strip():
+            return []
+        vector = self.query_vector(query)
         start = time.perf_counter()
         hits = self.index.search_vector(vector, limit)
         self.ranking_ms += (time.perf_counter() - start) * 1000

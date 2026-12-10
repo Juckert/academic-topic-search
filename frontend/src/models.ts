@@ -106,6 +106,7 @@ export const importReportSchema = z.object({
   new_projects: z.number().int(),
   new_cards: z.number().int(),
   repeats: z.number().int(),
+  fuller_texts: z.number().int(),
   problems: z.number().int(),
   new_titles: z.array(z.string()),
   problem_rows: z.array(z.object({ row: z.number().int(), message: z.string() })),

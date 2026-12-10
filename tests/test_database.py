@@ -125,6 +125,26 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(records["P1"]["annotation"], "Цель: Расчёт кинематики\nРезультат: Модель")
         self.assertEqual([r["kind"] for r in add_cards(self.db, cards, "test.xlsx")], ["repeat"] * 4)
 
+    def test_repeat_with_a_fuller_text_fills_the_added_card(self):
+        cards = [{"title": "Робот-манипулятор", "study_year": 2025, "result": "Чертежи", "program": "Мехатроника"},
+                 {"title": "Робот-манипулятор", "study_year": 2025, "goal": "Эскизный проект", "result": "Чертежи и модель"},
+                 {"title": "Робот-манипулятор", "study_year": 2025, "goal": "Проект"}]
+        for dry_run in (True, False):
+            report = add_cards(self.db, cards, "test.xlsx", dry_run=dry_run)
+            self.assertEqual([(r["kind"], r["fuller"]) for r in report], [("project", False), ("repeat", True), ("repeat", False)])
+        record = {r["id"]: r for r in load_records(self.db)}[report[0]["project_id"]]
+        self.assertEqual((record["annotation"], record["program"]), ("Цель: Эскизный проект\nРезультат: Чертежи и модель", "Мехатроника"))
+        self.assertEqual(stats(self.db)["cards"], 4)
+        original = {"title": "Исходное название", "study_year": 2023, "goal": "Гораздо более подробная цель проекта " * 5}
+        self.assertEqual(add_cards(self.db, [original], "test.xlsx")[0]["fuller"], False)  # the original archive does not change
+        self.assertEqual({r["id"]: r for r in load_records(self.db)}["P1"]["annotation"], "Цель: Расчёт кинематики\nРезультат: Модель")
+
+    def test_card_without_text_gives_way_to_a_fuller_repeat(self):
+        report = add_cards(self.db, [{"title": "Дрон", "study_year": 2025}, {"title": "Дрон", "study_year": 2026},
+                                     {"title": "Дрон", "study_year": 2026, "goal": "Доставка"}], "test.xlsx")
+        self.assertEqual([r["fuller"] for r in report], [False, False, True])
+        self.assertEqual({r["id"]: r for r in load_records(self.db)}[report[0]["project_id"]]["annotation"], "Цель: Доставка")
+
     def test_invalid_cards_add_nothing(self):
         good = {"title": "Хорошая тема", "study_year": 2026}
         for bad in ({"title": "!!!"}, {"study_year": "2026"}, {"study_year": 26}, {"goal": 1}, {"work_type": "я" * 101}):

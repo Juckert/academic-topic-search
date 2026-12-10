@@ -64,14 +64,13 @@ class SimilarityScorerTests(unittest.TestCase):
         from topic_search.similarity import SimilarityScorer
 
         class Dense:
-            config = {"query_prefix": "query: "}
             index = VectorIndex(["a", "b", "c"], [[1, 0], [0, 1], [1, 1]])
 
             def document_vectors(self, texts):
                 return np.array([[0, 1], [0, 1], [0, 1]], dtype=np.float32)
 
-            def encode(self, texts, prefix):
-                return np.array([[1, 0]], dtype=np.float32)
+            def query_vector(self, query):
+                return np.array([1, 0], dtype=np.float32)
 
         return SimilarityScorer(Dense(), CORPUS.topics, {"high": 0.9, "review": 0.6, **config})
 

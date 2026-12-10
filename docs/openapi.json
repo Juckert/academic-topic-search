@@ -1366,6 +1366,11 @@
             "type": "integer",
             "minimum": 0
           },
+          "fuller_texts": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Повторы с более полным текстом, дополнившие карточку того же года"
+          },
           "problems": {
             "type": "integer",
             "minimum": 0
@@ -1403,6 +1408,7 @@
           "new_projects",
           "new_cards",
           "repeats",
+          "fuller_texts",
           "problems",
           "new_titles",
           "problem_rows"

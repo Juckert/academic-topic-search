@@ -62,7 +62,7 @@ function ImportForm({ onAdded, onClose }: { onAdded: (message: string) => Promis
   const [file, setFile] = useState<File | null>(null);
   const [report, setReport] = useState<ImportReport | null>(null);
   const { busy, error, setError, run } = useTask();
-  const useful = report ? report.new_projects + report.new_cards : 0;
+  const useful = report ? report.new_projects + report.new_cards + report.fuller_texts : 0;
   return <section className="panel archive-form" aria-labelledby="import-title">
     <h2 id="import-title">Загрузка из Excel</h2>
     <p>Нужны столбцы «Учебный год» и «Название проекта», остальные по желанию. <a href={templateUrl} download="projects.xlsx">Скачать шаблон</a></p>
@@ -77,10 +77,11 @@ function ImportForm({ onAdded, onClose }: { onAdded: (message: string) => Promis
     {busy && <p role="status">{report ? "Загружаем…" : "Читаем таблицу…"}</p>}
     {error && <p className="error" role="alert">{error}</p>}
     {report && <div role="status">
-      <p><strong>{useful ? "Будет добавлено: " + projectsWord(report.new_projects) : "Нового в таблице нет"}</strong></p>
+      <p><strong>{report.new_projects ? "Будет добавлено: " + projectsWord(report.new_projects) : useful ? "Новых проектов нет" : "Нового в таблице нет"}</strong></p>
       <ul className="plain-list">
         {report.new_cards > 0 && <li>Известных проектов за новый год: {report.new_cards}</li>}
-        {report.repeats > 0 && <li>Уже в архиве, будут пропущены: {report.repeats}</li>}
+        {report.fuller_texts > 0 && <li>Повторов с более полным текстом, дополнят карточку: {report.fuller_texts}</li>}
+        {report.repeats > report.fuller_texts && <li>Уже в архиве, будут пропущены: {report.repeats - report.fuller_texts}</li>}
         {report.problems > 0 && <li>Строк с ошибками, будут пропущены: {report.problems}</li>}
       </ul>
       {report.new_titles.length > 0 && <details><summary>Новые проекты</summary>
@@ -94,7 +95,8 @@ function ImportForm({ onAdded, onClose }: { onAdded: (message: string) => Promis
     <div className="actions">
       <button type="button" className="primary" disabled={busy || !file || !useful} onClick={() => file && run(async () => {
         const done = await importExcel(file, true);
-        await onAdded("Загружено: " + projectsWord(done.new_projects) + (done.new_cards ? " и карточек: " + done.new_cards : "") + ".");
+        await onAdded("Загружено: " + projectsWord(done.new_projects) + (done.new_cards ? " и карточек: " + done.new_cards : "")
+          + (done.fuller_texts ? ", дополнено описаний: " + done.fuller_texts : "") + ".");
       })}>Загрузить в архив</button>
       <button type="button" className="text-button" onClick={onClose}>Отмена</button>
     </div>

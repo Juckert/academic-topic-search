@@ -22,7 +22,7 @@ class SimilarityScorer:
         self.titles = VectorIndex([t.id for t in topics], dense.document_vectors([t.title for t in topics]))
 
     def score(self, query, ids):
-        vector = self.dense.encode([query], self.dense.config["query_prefix"])[0]
+        vector = self.dense.query_vector(query)
         by_text = dict(self.dense.index.search_vector(vector, self.size))
         by_title = dict(self.titles.search_vector(vector, self.size))
         return [max(by_text[i], by_title[i]) for i in ids]

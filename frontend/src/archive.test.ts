@@ -6,7 +6,7 @@ const project = {
   id: "P001", title: "Робот", years: [2024], goal: null, result: null, description: null, criteria: null,
   program: null, work_type: null, complexity: null, sources: ["карточки.docx"], removable: null,
 };
-const report = { api_version: "1.0", applied: false, new_projects: 1, new_cards: 0, repeats: 2, problems: 1, new_titles: ["Дрон"], problem_rows: [{ row: 5, message: "Нет названия." }] };
+const report = { api_version: "1.0", applied: false, new_projects: 1, new_cards: 0, repeats: 2, fuller_texts: 1, problems: 1, new_titles: ["Дрон"], problem_rows: [{ row: 5, message: "Нет названия." }] };
 let api: typeof import("./api");
 let fetch: ReturnType<typeof vi.fn>;
 
