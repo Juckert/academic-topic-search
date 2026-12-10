@@ -1,0 +1,18 @@
+{
+  "model_id": "intfloat/multilingual-e5-base",
+  "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+  "model_dir": ".cache/models/multilingual-e5-base",
+  "cache_dir": ".cache/embeddings",
+  "device": "cpu",
+  "threads": 4,
+  "seed": 42,
+  "batch_size": 16,
+  "max_length": 512,
+  "dimensions": 768,
+  "query_prefix": "query: ",
+  "document_prefix": "passage: ",
+  "pooling": "attention_mask_mean",
+  "normalize": true,
+  "search": "exact_cosine",
+  "text_field": "title"
+}

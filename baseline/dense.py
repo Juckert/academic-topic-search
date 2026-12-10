@@ -1,7 +1,11 @@
 """Frozen multilingual E5 on CPU/CUDA; exact cosine retrieval on CPU."""
 
+import copy
+import hashlib
+import json
 import os
 import time
+import zipfile
 
 import numpy as np
 import torch
@@ -51,6 +55,7 @@ class DenseSearch:
         self.query_encoding_ms = 0.0
         self.ranking_ms = 0.0
         self.query_count = 0
+        self.last_query = None
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
         os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -73,9 +78,43 @@ class DenseSearch:
         self.model.eval()
         self.load_ms = (time.perf_counter() - start) * 1000
         start = time.perf_counter()
-        vectors = self.encode([text for _, text in documents], config["document_prefix"])
-        self.index = VectorIndex([doc_id for doc_id, _ in documents], vectors)
+        self.index = self.build_index(documents)
         self.index_ms = (time.perf_counter() - start) * 1000
+
+    def build_index(self, documents):
+        return VectorIndex([doc_id for doc_id, _ in documents], self.document_vectors([text for _, text in documents]))
+
+    def reindexed(self, documents):
+        """The same loaded model over other documents."""
+        other = copy.copy(self)
+        other.index = self.build_index(documents)
+        return other
+
+    def document_vectors(self, texts):
+        """Encode documents; with cache_dir, only those this model has not seen with these settings."""
+        prefix = self.config["document_prefix"]
+        if not self.config.get("cache_dir"):
+            return self.encode(texts, prefix)
+        def digest_of(value):
+            return hashlib.sha256(value.encode("utf-8")).hexdigest()
+        settings = json.dumps([self.model_manifest["sha256"], prefix, self.config["max_length"], self.config["pooling"]], sort_keys=True)
+        path = ROOT / self.config["cache_dir"] / (digest_of(settings) + ".npz")
+        known = {}
+        try:
+            with np.load(path, allow_pickle=False) as saved:
+                if saved["vectors"].shape == (len(saved["keys"]), self.config["dimensions"]) and np.isfinite(saved["vectors"]).all():
+                    known = dict(zip(saved["keys"].tolist(), saved["vectors"]))
+        except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):
+            pass  # nothing is saved yet, or the file is damaged
+        new = {digest_of(text): text for text in texts if digest_of(text) not in known}
+        if new:
+            known.update(zip(new, self.encode(list(new.values()), prefix)))
+            path.parent.mkdir(parents=True, exist_ok=True)
+            partial = path.with_suffix(f".{os.getpid()}.tmp")
+            with partial.open("wb") as stream:
+                np.savez(stream, keys=np.array(list(known)), vectors=np.stack(list(known.values())))
+            os.replace(partial, path)
+        return np.stack([known[digest_of(text)] for text in texts])
 
     def encode(self, texts, prefix):
         chunks = []
@@ -96,12 +135,21 @@ class DenseSearch:
             raise ValueError("Unexpected embedding shape or nonfinite values")
         return output
 
-    def search(self, query, limit=10):
-        if not query.strip():
-            return []
+    def query_vector(self, query):
+        """Vector of a search query. The last one is kept: the similarity step needs the query just searched."""
+        last = self.last_query
+        if last is not None and last[0] == query:
+            return last[1]
         start = time.perf_counter()
         vector = self.encode([query], self.config["query_prefix"])[0]
         self.query_encoding_ms += (time.perf_counter() - start) * 1000
+        self.last_query = (query, vector)
+        return vector
+
+    def search(self, query, limit=10):
+        if not query.strip():
+            return []
+        vector = self.query_vector(query)
         start = time.perf_counter()
         hits = self.index.search_vector(vector, limit)
         self.ranking_ms += (time.perf_counter() - start) * 1000

@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { loadFilters, searchMode, searchTopics } from "./api";
+import { loadFilters, saveDecision, searchMode, searchTopics } from "./api";
 import { isAbort } from "./format";
 import { defaultView, emptyLibrary, emptyQuery, newId, querySchema, sameText, storedQuerySchema, topicSchema } from "./models";
-import type { Draft, FilterOptions, HistoryEntry, Library, Page, Query, Settings, View } from "./models";
+import type { Decision, Draft, FilterOptions, Hit, HistoryEntry, Library, NewProject, Page, Query, SearchResult, Settings, View } from "./models";
 import { readLibrary, updateLibrary } from "./storage";
 import { SearchPage } from "./components/SearchPage";
 import type { SearchSession } from "./components/SearchPage";
 import { HistoryPage, ProfilePage, WorksPage } from "./components/Collections";
 import { AttachDialog } from "./components/AttachDialog";
 import type { Attachment } from "./components/AttachDialog";
+import { ArchivePage } from "./components/ArchivePage";
+import { Mark } from "./components/Icons";
 
-const pages: Record<Page, string> = { search: "Проверка темы", history: "История проверок", works: "Мои работы", profile: "Профиль" };
+const pages: Record<Page, string> = { search: "Проверка темы", archive: "Архив", history: "История проверок", works: "Мои работы", profile: "Профиль" };
 const fromHash = (): Page => Object.hasOwn(pages, location.hash.slice(1)) ? location.hash.slice(1) as Page : "search";
 const initialSession = (): SearchSession => ({
   query: emptyQuery(), view: { ...defaultView }, draftId: null, result: null, busy: false, snapshotAt: null,
@@ -37,6 +39,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [attachment, setAttachment] = useState<Attachment | null>(null);
+  const [archiveDraft, setArchiveDraft] = useState<Partial<NewProject> | null>(null);
   const request = useRef<AbortController | null>(null);
   const requestVersion = useRef(0);
   const pendingWrites = useRef(0);
@@ -82,7 +85,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = pages[page] + " · Каталог ВКР";
+    document.title = pages[page] + " · Каталог проектов";
     setMenuOpen(false);
     setError("");
     window.scrollTo(0, 0);
@@ -100,7 +103,8 @@ export default function App() {
     const heading = document.getElementById("results-title");
     heading?.focus({ preventScroll: true });
     heading?.scrollIntoView({ block: "nearest" });
-  }, [page, session.result]);
+    // A saved decision changes the result but must not move the page.
+  }, [page, session.result?.search_id]);
 
   useEffect(() => {
     const refresh = () => {
@@ -261,6 +265,20 @@ export default function App() {
     }
   }
 
+  async function decide(hit: Hit, verdict: Decision["verdict"], comment: string) {
+    const id = currentSession.current.result?.search_id;
+    if (!id) return;
+    const decision = await saveDecision(id, hit.id, verdict, comment);
+    const mark = (result: SearchResult): SearchResult => ({
+      ...result, hits: result.hits.map((item) => item.id === hit.id ? { ...item, decision } : item),
+    });
+    setSession((value) => value.result?.search_id === id ? { ...value, result: mark(value.result) } : value);
+    setNotice("Решение сохранено.");
+    await persist((state) => {
+      for (const entry of state.history) if (entry.result.search_id === id) entry.result = mark(entry.result);
+    });
+  }
+
   async function saveSettings(settings: Settings) {
     const previous = library.settings.department;
     const stored = await persist((state) => { state.settings = settings; });
@@ -281,13 +299,14 @@ export default function App() {
     }
   }
 
+  const expert = Boolean(library.settings.expert && options?.decisions_enabled);
   return <>
     <header className="masthead"><div className="wrap">
-      <span className="brand">Каталог <span>ВКР</span></span>
+      <a className="brand" href="#search" onClick={(event) => { event.preventDefault(); navigate("search"); }}><Mark />Каталог проектов</a>
       <button type="button" id="menu-button" className="secondary" aria-controls="navigation" aria-expanded={menuOpen}
         onClick={() => setMenuOpen(!menuOpen)}>Меню</button>
       <nav id="navigation" className={"navigation" + (menuOpen ? " open" : "")} aria-label="Разделы">
-        {(Object.entries(pages) as [Page, string][]).map(([name, label]) =>
+        {(Object.entries(pages) as [Page, string][]).filter(([name]) => name !== "archive" || options?.decisions_enabled).map(([name, label]) =>
           <a key={name} href={"#" + name} aria-current={page === name ? "page" : undefined}
             onClick={(event) => { event.preventDefault(); navigate(name); }}>{label}</a>,
         )}
@@ -301,13 +320,17 @@ export default function App() {
         onView={(view) => setSession((value) => ({ ...value, view }))}
         onSearch={() => void runSearch(session.query, session.draftId, session.view)}
         onSave={() => void saveDraft()} onNew={newQuery} onRetryFilters={() => void retryFilters()}
-        onExample={() => { changeQuery({ ...session.query, title: "Эффект налоговой нагрузки на финансовую устойчивость российских банков" });
-          setSession((value) => ({ ...value, draftId: null })); }}
+        onExample={(title) => void runSearch({ ...session.query, title }, null, session.view)}
         onAttach={(hit) => session.result && setAttachment({
           hit, query: session.result.query, at: session.snapshotAt ?? Date.now(),
-        })} />}
+        })} onDecide={expert ? decide : null} onArchive={expert ? () => {
+          setArchiveDraft({ title: session.query.title, description: session.query.annotation ?? "" });
+          navigate("archive");
+        } : null} />}
+      {page === "archive" && ready && <ArchivePage expert={expert} draft={archiveDraft} onDraftUsed={() => setArchiveDraft(null)}
+        onChanged={async (message) => { setNotice(message); await retryFilters(); }} />}
       {page === "history" && <HistoryPage entries={library.history} keepHistory={library.settings.keepHistory} saving={saving}
-        onOpen={openHistory} onRemove={(id) => {
+        studyYears={options?.decisions_enabled ?? false} onOpen={openHistory} onRemove={(id) => {
           if (confirm("Удалить эту проверку из истории?")) void persist((state) => { state.history = state.history.filter((entry) => entry.id !== id); });
         }} />}
       {page === "works" && <WorksPage drafts={library.drafts} saving={saving} onCreate={newQuery} onEdit={openDraft}
@@ -325,7 +348,7 @@ export default function App() {
           });
         }} />}
       {page === "profile" && ready && <ProfilePage settings={library.settings} departments={options?.departments ?? []} saving={saving}
-        onSave={(settings) => void saveSettings(settings)} />}
+        decisionsEnabled={options?.decisions_enabled ?? false} onSave={(settings) => void saveSettings(settings)} />}
       {notice && <p className="status-message" role="status">{notice}</p>}
     </main>
     {attachment && <AttachDialog attachment={attachment} drafts={library.drafts} activeDraftId={session.draftId} saving={saving}

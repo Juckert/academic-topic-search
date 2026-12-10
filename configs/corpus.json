@@ -1,12 +1,12 @@
 {
-  "path": "data/topics.json",
-  "dataset_id": "local-topics",
+  "path": "data/projects.sqlite",
+  "dataset_id": "projects",
   "dataset_version": "1",
   "id_field": "id",
   "title_field": "title",
   "annotation_field": "annotation",
   "annotation_origin_field": "annotation_origin",
-  "include_annotation": false,
+  "include_annotation": true,
   "record_filter": {},
   "metadata_fields": {
     "year": "year",

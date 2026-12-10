@@ -1,11 +1,13 @@
 {
-  "corpus_config": "configs/corpus-example.json",
-  "method": "bm25",
-  "bm25_config": "configs/bm25.json",
+  "corpus_config": "configs/corpus.json",
+  "method": "hybrid",
+  "pipeline_version": "hybrid-2",
+  "bm25_config": "configs/bm25-russian.json",
   "dense_config": "configs/dense-e5.json",
   "rrf_config": "configs/hybrid-rrf.json",
+  "similarity_config": "configs/similarity.json",
   "reranker_config": null,
-  "candidate_limit": 50,
+  "candidate_limit": 20,
   "top_k": 5,
   "threshold": null
 }

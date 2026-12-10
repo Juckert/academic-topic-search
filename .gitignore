@@ -1,20 +1,22 @@
+# Hidden folders in the root: environments, caches, local settings
+/.*/
+
 __pycache__/
 *.py[cod]
-.venv*/
-.pytest_cache/
-.cache/
-.local-backup/
+node_modules/
+dist/
+
+# Local data and results
 data/
-synthetic data/
 results/
 checks/
 experiments/
 benchmarks/
-node_modules/
-dist/
+synthetic data/
+
+# Local settings
 .env
 .env.*
 !.env.example
 *.local.json
-.claude
 scripts/serve.ps1

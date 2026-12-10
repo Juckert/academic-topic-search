@@ -6,7 +6,7 @@ from topic_search.corpus import load_corpus
 
 METHODS = ("bm25", "dense", "hybrid")
 
-def build(method, corpus_config="configs/corpus-example.json"):
+def build(method, corpus_config="configs/corpus.json"):
     corpus = load_corpus(read_json(ROOT / corpus_config), ROOT)
     documents = [(d.id, d.text) for d in corpus.topics]
     bm25 = read_json(ROOT / "configs/bm25.json")
@@ -24,7 +24,7 @@ def main():
     import json
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--method", choices=METHODS, default=METHODS[-1])
-    parser.add_argument("--corpus-config", default="configs/corpus-example.json")
+    parser.add_argument("--corpus-config", default="configs/corpus.json")
     parser.add_argument("--query", required=True)
     parser.add_argument("--top-k", type=int, default=5)
     args = parser.parse_args()

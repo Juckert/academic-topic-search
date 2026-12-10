@@ -3,7 +3,7 @@
   "info": {
     "title": "Academic Topic Search API",
     "version": "1.0.0",
-    "description": "Proposed HTTP contract for the student interface."
+    "description": "HTTP contract for the student interface."
   },
   "servers": [
     {
@@ -36,7 +36,8 @@
                     2026
                   ],
                   "score_type": "bm25",
-                  "candidate_limit": 50
+                  "candidate_limit": 50,
+                  "decisions_enabled": true
                 }
               }
             }
@@ -134,7 +135,9 @@
                           "score": 12.5,
                           "score_type": "bm25",
                           "retrieval_score": 12.5,
-                          "retrieval_score_type": "bm25"
+                          "retrieval_score_type": "bm25",
+                          "similarity": null,
+                          "decision": null
                         }
                       ]
                     }
@@ -226,6 +229,352 @@
           }
         }
       }
+    },
+    "/decisions": {
+      "post": {
+        "operationId": "saveDecision",
+        "summary": "Save an expert verdict on a found project",
+        "description": "The check must be recent: the service keeps the latest 500 in memory until a decision saves them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionRequest"
+              },
+              "example": {
+                "search_id": "search-example",
+                "project_id": "P001",
+                "verdict": "development",
+                "comment": "Следующий этап прежней работы"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved decision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResponse"
+                },
+                "example": {
+                  "api_version": "1.0",
+                  "project_id": "P001",
+                  "decision": {
+                    "verdict": "development",
+                    "comment": "Следующий этап прежней работы",
+                    "decided_at": "2026-01-01T10:00:00+00:00"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The check is unknown or too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid verdict, comment or project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The corpus is not a SQLite archive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects": {
+      "get": {
+        "operationId": "listProjects",
+        "summary": "All projects of the archive",
+        "responses": {
+          "200": {
+            "description": "Projects by title",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "const": "1.0"
+                    },
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Project"
+                      }
+                    }
+                  },
+                  "required": [
+                    "api_version",
+                    "projects"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The corpus is not a SQLite archive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addProject",
+        "summary": "Add a project, or another year of a known one",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewProject"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "const": "1.0"
+                    },
+                    "project_id": {
+                      "type": "string"
+                    },
+                    "new_project": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "api_version",
+                    "project_id",
+                    "new_project"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project already has a card of this year.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The corpus is not a SQLite archive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects/{project_id}": {
+      "delete": {
+        "operationId": "removeProject",
+        "summary": "Undo additions",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "const": "1.0"
+                    },
+                    "project_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "api_version",
+                    "project_id"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project cannot be removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The corpus is not a SQLite archive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/import": {
+      "post": {
+        "operationId": "importExcel",
+        "summary": "Preview or import an Excel table",
+        "parameters": [
+          {
+            "name": "apply",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was or would be added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The file cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The corpus is not a SQLite archive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/import/template": {
+      "get": {
+        "operationId": "importTemplate",
+        "summary": "Empty Excel table",
+        "responses": {
+          "200": {
+            "description": "Excel file",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -236,7 +585,8 @@
           "bm25",
           "cosine",
           "rrf",
-          "reranker_logit"
+          "reranker_logit",
+          "similarity"
         ]
       },
       "SearchFilters": {
@@ -388,6 +738,31 @@
               "cosine",
               "rrf"
             ]
+          },
+          "similarity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "exact",
+              "high",
+              "review",
+              "low",
+              null
+            ],
+            "description": "How close the found project is. Null when score_type is not similarity."
+          },
+          "decision": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expert verdict in force for this title and project."
           }
         },
         "required": [
@@ -399,7 +774,9 @@
           "score",
           "score_type",
           "retrieval_score",
-          "retrieval_score_type"
+          "retrieval_score_type",
+          "similarity",
+          "decision"
         ]
       },
       "SearchResponse": {
@@ -678,6 +1055,10 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 50
+          },
+          "decisions_enabled": {
+            "type": "boolean",
+            "description": "Whether expert decisions can be saved."
           }
         },
         "required": [
@@ -688,7 +1069,8 @@
           "departments",
           "years",
           "score_type",
-          "candidate_limit"
+          "candidate_limit",
+          "decisions_enabled"
         ]
       },
       "ErrorResponse": {
@@ -705,7 +1087,13 @@
                 "enum": [
                   "invalid_request",
                   "search_unavailable",
-                  "internal_error"
+                  "internal_error",
+                  "check_not_found",
+                  "decisions_unavailable",
+                  "archive_unavailable",
+                  "project_not_found",
+                  "already_exists",
+                  "cannot_remove"
                 ]
               },
               "message": {
@@ -731,6 +1119,299 @@
         "required": [
           "api_version",
           "error"
+        ]
+      },
+      "Decision": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "analog",
+              "development",
+              "not_analog"
+            ]
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "verdict",
+          "comment",
+          "decided_at"
+        ]
+      },
+      "DecisionRequest": {
+        "type": "object",
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "analog",
+              "development",
+              "not_analog"
+            ]
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "search_id",
+          "project_id",
+          "verdict"
+        ],
+        "additionalProperties": false
+      },
+      "DecisionResponse": {
+        "type": "object",
+        "properties": {
+          "api_version": {
+            "const": "1.0"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          }
+        },
+        "required": [
+          "api_version",
+          "project_id",
+          "decision"
+        ]
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "First years of the study years."
+          },
+          "goal": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "criteria": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "work_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "complexity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "removable": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "project",
+              "cards",
+              null
+            ],
+            "description": "What DELETE would take away."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "years",
+          "goal",
+          "result",
+          "description",
+          "criteria",
+          "program",
+          "work_type",
+          "complexity",
+          "sources",
+          "removable"
+        ]
+      },
+      "NewProject": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1990,
+            "maximum": 2100
+          },
+          "goal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 3500
+          },
+          "result": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 3500
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 3500
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "title",
+          "year"
+        ],
+        "additionalProperties": false
+      },
+      "ImportReport": {
+        "type": "object",
+        "properties": {
+          "api_version": {
+            "const": "1.0"
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "new_projects": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "new_cards": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "repeats": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fuller_texts": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Повторы с более полным текстом, дополнившие карточку того же года"
+          },
+          "problems": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "new_titles": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string"
+            }
+          },
+          "problem_rows": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "row",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "api_version",
+          "applied",
+          "new_projects",
+          "new_cards",
+          "repeats",
+          "fuller_texts",
+          "problems",
+          "new_titles",
+          "problem_rows"
         ]
       }
     }

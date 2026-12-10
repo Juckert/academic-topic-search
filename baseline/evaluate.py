@@ -9,7 +9,7 @@ from topic_search.corpus import load_corpus
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--method", choices=METHODS, default=METHODS[-1])
-    parser.add_argument("--corpus-config", default="configs/corpus-example.json")
+    parser.add_argument("--corpus-config", default="configs/corpus.json")
     parser.add_argument("--search-config", help="Full pipeline profile, including optional reranker; overrides method/corpus-config")
     parser.add_argument("--queries", required=True)
     parser.add_argument("--cutoffs", type=int, nargs="+", default=[1,5,10])

@@ -1,65 +1,73 @@
-# Локальный pipeline
+# Запуск и настройка
 
-Сначала подключите корпус через `configs/corpus-example.json` (см. README).
-Для нейронного поиска установите CPU-зависимости из `requirements-dense-lock.txt`
-или CUDA-зависимости из `requirements-cuda.txt` в отдельное окружение.
+Установка и первый запуск описаны в [README](../README.md#быстрый-запуск).
+
+## Команда запуска
 
 ```powershell
-python -m baseline.download_model
-python -m baseline.download_model --config configs/reranker.json
-python -m topic_search --config configs/search-rerank.json --query "Поиск похожих тем"
-python -m scripts.check_device --device cuda
+.\.venv\Scripts\python.exe -m scripts.serve
 ```
 
-Профили: `search.json` — BM25, `search-dense.json` — E5,
-`search-hybrid.json` — RRF, `search-rerank.json` — RRF + cross-encoder.
-`search-local-gpu.json` включает тот же pipeline на `cuda:0`.
-Можно переопределить устройство через `--device cpu|cuda:0|auto`.
-GPU-выполнение здесь не проверено; проверяйте на целевой RTX 5080.
+Команда собирает интерфейс и запускает его вместе с API по адресу <http://127.0.0.1:8000>.
+
+| Параметр | Назначение |
+| --- | --- |
+| `--skip-build` | Не пересобирать интерфейс |
+| `--config` | Профиль поиска, по умолчанию `configs/search.json` |
+| `--device` | `cpu`, `cuda:0` или `auto` |
+| `--host`, `--port` | Адрес и порт |
+
+Первый запуск занимает до минуты: E5 обрабатывает все проекты. Результат сохраняется в `.cache/embeddings`, следующие запуски занимают несколько секунд.
+
+## Профили поиска
+
+| Профиль | Поиск | Что нужно |
+| --- | --- | --- |
+| `search.json` | Гибридный с оценкой сходства, основной | База и E5 |
+| `search-words.json` | Только по словам | База |
+| `search-dense.json` | Только по смыслу | База и E5 |
+| `search-rerank.json` | Гибридный с reranker | База, E5 и reranker |
+| `search-local-gpu.json` | То же на видеокарте | CUDA, E5 и reranker |
+
+Уровни сходства показывает только основной профиль. Их границы заданы в `configs/similarity.json`, параметры объединения — в `configs/hybrid-rrf.json`.
+
+Модели скачиваются один раз:
+
+```powershell
+.\.venv\Scripts\python.exe -m baseline.download_model
+.\.venv\Scripts\python.exe -m baseline.download_model --config configs/reranker.json
+```
+
+Первая команда загружает E5, вторая — reranker. Каждая модель занимает около 0,5 ГБ.
+
+## Видеокарта
+
+Создайте отдельное окружение и установите `requirements-cuda.txt` вместо `requirements-dense-lock.txt`. Проверка:
+
+```powershell
+python -m scripts.check_device --device cuda
+python -m scripts.check_device --device cuda --full
+```
+
+С параметром `--full` загружаются модели и выполняется пробный поиск.
+
+## Разработка интерфейса
+
+Запустите сервис с `--skip-build`, затем в папке `frontend` создайте `.env.local` со строкой `VITE_SEARCH_MODE=api` и выполните `npm run dev`. Интерфейс откроется по адресу <http://127.0.0.1:5173>, запросы к API он направит на порт 8000.
+
+## Поиск из терминала и Python
+
+```powershell
+.\.venv\Scripts\python.exe -m topic_search --query "Поиск похожих тем" --top-k 5
+```
 
 ```python
 from topic_search import SearchPipeline
 
-search = SearchPipeline.from_config("configs/search-rerank.json", device="auto")
-result = search.search("Поиск похожих тем", top_k=5,
-                       filters={"year": 2026}, exclude_ids=["current-topic-id"])
+search = SearchPipeline.from_config("configs/search.json")
+result = search.search("Поиск похожих тем", top_k=5, filters={"year": 2025})
 ```
 
-## Веб-сервис
+Экземпляр создаётся один раз и используется повторно. Если данные изменились, `search.refreshed()` вернёт новый экземпляр с уже загруженными моделями.
 
-HTTP-обёртка `topic_search/api.py` реализует [контракт API](API_CONTRACT.md).
-ASGI-приложение — `topic_search.asgi:app`. Запуск на сервере описан в [DEPLOY](DEPLOY.md).
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-api.txt
-.\.venv\Scripts\python.exe -m scripts.serve               # сборка frontend (Node.js 22.12+) и запуск
-.\.venv\Scripts\python.exe -m scripts.serve --skip-build  # только API или уже собранный dist
-```
-
-Сервер слушает `http://127.0.0.1:8000`, маршруты — `/api/v1/filters` и
-`/api/v1/search`. Профиль должен иметь `threshold: null`.
-`dataset_id` и `dataset_version` берутся из конфигурации корпуса,
-`pipeline_version` — из поля профиля или из метода (`bm25`, `hybrid+rerank`).
-Собранный `frontend/dist` раздаётся на `/`, если он есть. Для разработки интерфейса
-запустите API отдельно, а в `frontend` — `npm run dev` с `VITE_SEARCH_MODE=api`
-в `.env.local`; Vite перенаправит `/api` на порт 8000.
-
-## Повторное использование pipeline
-
-Создавайте экземпляр один раз и переиспользуйте его в поисковом сервисе.
-При изменении корпуса создайте новый экземпляр. Индексы находятся в памяти.
-[Контракт веб-интерфейса](API_CONTRACT.md) описывает HTTP-обёртку.
-Фильтры и исключения применяются до отсечения кандидатов. Затем выполняются
-reranker, необязательный порог и top-k. Значения метаданных сравниваются точно:
-для CSV год обычно строковый, для JSON он может быть числом.
-
-Порог по умолчанию отключён. Для включения передайте `threshold` с полями
-`score_type` (`bm25`, `cosine`, `rrf`, `reranker_logit`) и `value`.
-Шкала должна совпадать с итоговой оценкой профиля. Пороги требуется подобрать
-на размеченных данных. Оценки не являются вероятностями дубля; пустая выдача
-не доказывает новизну. Классификация дублей и генерация объяснений не реализованы.
-
-E5 и reranker выполняются на выбранном CPU/CUDA, точное векторное сравнение,
-BM25 и RRF — на CPU. Настройки моделей (batch size, max length) находятся
-в JSON-конфигурациях. Длинные тексты обрезаются до max length.
+Архив можно хранить не только в SQLite, но и в JSON, JSONL или CSV: путь и названия полей задаёт `configs/corpus.json`. Раздел «Архив» и решения руководителя работают только с SQLite.
