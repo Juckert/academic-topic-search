@@ -1,0 +1,1488 @@
+{
+  "input_sha256": {
+    "original": "4d7994c1ab4f11ae70f4a70d05339d64c0e729a15045a486ac20d1308fbb1503",
+    "annotated": "b87c886250d778770446247db2860c99e6534e08f61c8151d310d7e37bff4711",
+    "cases": "2f92d53a58784c1160c53a1349513582cd415518f4fb4f164a0030b094772bf9"
+  },
+  "projects": 241,
+  "profile": {
+    "corpus_config": "configs/corpus.json",
+    "method": "hybrid",
+    "pipeline_version": "hybrid-2",
+    "bm25_config": "configs/bm25-russian.json",
+    "dense_config": "configs/dense-e5.json",
+    "rrf_config": "configs/hybrid-rrf.json",
+    "similarity_config": "configs/similarity.json",
+    "reranker_config": null,
+    "candidate_limit": 20,
+    "top_k": 5,
+    "threshold": null
+  },
+  "device": "cpu",
+  "threads": 4,
+  "models": {
+    "embedding": {
+      "model_id": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "max_length": 512,
+      "batch_size": 16
+    },
+    "reranker": {
+      "model_id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+      "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+      "max_length": 512,
+      "batch_size": 16
+    }
+  },
+  "repetitions": 3,
+  "methods": {
+    "bm25_titles": {
+      "summary": {
+        "positive_cases": 16,
+        "top1": 2,
+        "top5": 4,
+        "mrr_at_10": 0.171875,
+        "contrast_cases": 8,
+        "target_above_distractor_in_top10": 3,
+        "cases_without_confirmed_analog": 4,
+        "marked_distractor_top5_without_confirmed_analog": 1,
+        "median_ms": 0.428
+      },
+      "cases": [
+        {
+          "id": "С01",
+          "positive_rank": null,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.762
+        },
+        {
+          "id": "С02",
+          "positive_rank": null,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.545
+        },
+        {
+          "id": "С03",
+          "positive_rank": null,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.437
+        },
+        {
+          "id": "С04",
+          "positive_rank": null,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.418
+        },
+        {
+          "id": "С05",
+          "positive_rank": null,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.176
+        },
+        {
+          "id": "С06",
+          "positive_rank": null,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.377
+        },
+        {
+          "id": "С07",
+          "positive_rank": null,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.241
+        },
+        {
+          "id": "С08",
+          "positive_rank": null,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.389
+        },
+        {
+          "id": "С09",
+          "positive_rank": 13,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.423
+        },
+        {
+          "id": "С10",
+          "positive_rank": 4,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.476
+        },
+        {
+          "id": "С11",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.561
+        },
+        {
+          "id": "С12",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.563
+        },
+        {
+          "id": "С13",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.346
+        },
+        {
+          "id": "С14",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.478
+        },
+        {
+          "id": "С15",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.431
+        },
+        {
+          "id": "С16",
+          "positive_rank": 2,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.521
+        },
+        {
+          "id": "С17",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 0.386
+        },
+        {
+          "id": "С18",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 0.424
+        },
+        {
+          "id": "С19",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null,
+            2
+          ],
+          "has_expected_project": false,
+          "median_ms": 0.442
+        },
+        {
+          "id": "С20",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 0.344
+        }
+      ]
+    },
+    "bm25_russian": {
+      "summary": {
+        "positive_cases": 16,
+        "top1": 14,
+        "top5": 16,
+        "mrr_at_10": 0.9083333333333333,
+        "contrast_cases": 8,
+        "target_above_distractor_in_top10": 7,
+        "cases_without_confirmed_analog": 4,
+        "marked_distractor_top5_without_confirmed_analog": 3,
+        "median_ms": 0.391
+      },
+      "cases": [
+        {
+          "id": "С01",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.375
+        },
+        {
+          "id": "С02",
+          "positive_rank": 5,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.374
+        },
+        {
+          "id": "С03",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.441
+        },
+        {
+          "id": "С04",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.355
+        },
+        {
+          "id": "С05",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.395
+        },
+        {
+          "id": "С06",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.366
+        },
+        {
+          "id": "С07",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.564
+        },
+        {
+          "id": "С08",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 0.474
+        },
+        {
+          "id": "С09",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.445
+        },
+        {
+          "id": "С10",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            7
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.413
+        },
+        {
+          "id": "С11",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.481
+        },
+        {
+          "id": "С12",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.537
+        },
+        {
+          "id": "С13",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            13
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.447
+        },
+        {
+          "id": "С14",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.614
+        },
+        {
+          "id": "С15",
+          "positive_rank": 3,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.311
+        },
+        {
+          "id": "С16",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 0.386
+        },
+        {
+          "id": "С17",
+          "positive_rank": null,
+          "distractor_ranks": [
+            4
+          ],
+          "has_expected_project": false,
+          "median_ms": 0.235
+        },
+        {
+          "id": "С18",
+          "positive_rank": null,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": false,
+          "median_ms": 0.334
+        },
+        {
+          "id": "С19",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 0.263
+        },
+        {
+          "id": "С20",
+          "positive_rank": null,
+          "distractor_ranks": [
+            2,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 0.313
+        }
+      ]
+    },
+    "e5": {
+      "summary": {
+        "positive_cases": 16,
+        "top1": 15,
+        "top5": 16,
+        "mrr_at_10": 0.96875,
+        "contrast_cases": 8,
+        "target_above_distractor_in_top10": 8,
+        "cases_without_confirmed_analog": 4,
+        "marked_distractor_top5_without_confirmed_analog": 3,
+        "median_ms": 19.931
+      },
+      "cases": [
+        {
+          "id": "С01",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 22.308
+        },
+        {
+          "id": "С02",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 19.823
+        },
+        {
+          "id": "С03",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 21.042
+        },
+        {
+          "id": "С04",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 19.492
+        },
+        {
+          "id": "С05",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 18.591
+        },
+        {
+          "id": "С06",
+          "positive_rank": 2,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 19.237
+        },
+        {
+          "id": "С07",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 18.844
+        },
+        {
+          "id": "С08",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 18.525
+        },
+        {
+          "id": "С09",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            5
+          ],
+          "has_expected_project": true,
+          "median_ms": 21.27
+        },
+        {
+          "id": "С10",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            10
+          ],
+          "has_expected_project": true,
+          "median_ms": 21.855
+        },
+        {
+          "id": "С11",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 19.514
+        },
+        {
+          "id": "С12",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 19.564
+        },
+        {
+          "id": "С13",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 19.061
+        },
+        {
+          "id": "С14",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 22.724
+        },
+        {
+          "id": "С15",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 21.919
+        },
+        {
+          "id": "С16",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 21.848
+        },
+        {
+          "id": "С17",
+          "positive_rank": null,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": false,
+          "median_ms": 20.039
+        },
+        {
+          "id": "С18",
+          "positive_rank": null,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": false,
+          "median_ms": 26.885
+        },
+        {
+          "id": "С19",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 22.409
+        },
+        {
+          "id": "С20",
+          "positive_rank": null,
+          "distractor_ranks": [
+            5,
+            6
+          ],
+          "has_expected_project": false,
+          "median_ms": 19.401
+        }
+      ]
+    },
+    "hybrid_rrf": {
+      "summary": {
+        "positive_cases": 16,
+        "top1": 16,
+        "top5": 16,
+        "mrr_at_10": 1.0,
+        "contrast_cases": 8,
+        "target_above_distractor_in_top10": 8,
+        "cases_without_confirmed_analog": 4,
+        "marked_distractor_top5_without_confirmed_analog": 3,
+        "median_ms": 20.07
+      },
+      "cases": [
+        {
+          "id": "С01",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 23.314
+        },
+        {
+          "id": "С02",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 19.948
+        },
+        {
+          "id": "С03",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 21.342
+        },
+        {
+          "id": "С04",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 18.577
+        },
+        {
+          "id": "С05",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 20.143
+        },
+        {
+          "id": "С06",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 20.451
+        },
+        {
+          "id": "С07",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 21.269
+        },
+        {
+          "id": "С08",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 17.982
+        },
+        {
+          "id": "С09",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 19.866
+        },
+        {
+          "id": "С10",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            7
+          ],
+          "has_expected_project": true,
+          "median_ms": 18.073
+        },
+        {
+          "id": "С11",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 17.946
+        },
+        {
+          "id": "С12",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 18.748
+        },
+        {
+          "id": "С13",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 19.555
+        },
+        {
+          "id": "С14",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 22.244
+        },
+        {
+          "id": "С15",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 21.892
+        },
+        {
+          "id": "С16",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 19.998
+        },
+        {
+          "id": "С17",
+          "positive_rank": null,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": false,
+          "median_ms": 19.896
+        },
+        {
+          "id": "С18",
+          "positive_rank": null,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": false,
+          "median_ms": 25.304
+        },
+        {
+          "id": "С19",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 21.621
+        },
+        {
+          "id": "С20",
+          "positive_rank": null,
+          "distractor_ranks": [
+            1,
+            11
+          ],
+          "has_expected_project": false,
+          "median_ms": 20.96
+        }
+      ]
+    },
+    "mvp_original": {
+      "summary": {
+        "positive_cases": 16,
+        "top1": 10,
+        "top5": 15,
+        "mrr_at_10": 0.765625,
+        "contrast_cases": 8,
+        "target_above_distractor_in_top10": 6,
+        "cases_without_confirmed_analog": 4,
+        "marked_distractor_top5_without_confirmed_analog": 1,
+        "median_ms": 21.097
+      },
+      "cases": [
+        {
+          "id": "С01",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 20.211
+        },
+        {
+          "id": "С02",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 18.221
+        },
+        {
+          "id": "С03",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 19.38
+        },
+        {
+          "id": "С04",
+          "positive_rank": 2,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 19.957
+        },
+        {
+          "id": "С05",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 19.574
+        },
+        {
+          "id": "С06",
+          "positive_rank": 19,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 23.984
+        },
+        {
+          "id": "С07",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 19.656
+        },
+        {
+          "id": "С08",
+          "positive_rank": 2,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 19.921
+        },
+        {
+          "id": "С09",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 21.415
+        },
+        {
+          "id": "С10",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            5
+          ],
+          "has_expected_project": true,
+          "median_ms": 22.021
+        },
+        {
+          "id": "С11",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            4
+          ],
+          "has_expected_project": true,
+          "median_ms": 24.482
+        },
+        {
+          "id": "С12",
+          "positive_rank": 2,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 21.05
+        },
+        {
+          "id": "С13",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            5
+          ],
+          "has_expected_project": true,
+          "median_ms": 19.786
+        },
+        {
+          "id": "С14",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 22.741
+        },
+        {
+          "id": "С15",
+          "positive_rank": 4,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 23.399
+        },
+        {
+          "id": "С16",
+          "positive_rank": 2,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": true,
+          "median_ms": 22.094
+        },
+        {
+          "id": "С17",
+          "positive_rank": null,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": false,
+          "median_ms": 18.666
+        },
+        {
+          "id": "С18",
+          "positive_rank": null,
+          "distractor_ranks": [
+            6
+          ],
+          "has_expected_project": false,
+          "median_ms": 23.453
+        },
+        {
+          "id": "С19",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 21.213
+        },
+        {
+          "id": "С20",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 21.144
+        }
+      ]
+    },
+    "mvp_annotated": {
+      "summary": {
+        "positive_cases": 16,
+        "top1": 11,
+        "top5": 15,
+        "mrr_at_10": 0.8020833333333334,
+        "contrast_cases": 8,
+        "target_above_distractor_in_top10": 7,
+        "cases_without_confirmed_analog": 4,
+        "marked_distractor_top5_without_confirmed_analog": 2,
+        "median_ms": 21.589
+      },
+      "cases": [
+        {
+          "id": "С01",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 23.668
+        },
+        {
+          "id": "С02",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 22.054
+        },
+        {
+          "id": "С03",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 21.621
+        },
+        {
+          "id": "С04",
+          "positive_rank": 2,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 22.057
+        },
+        {
+          "id": "С05",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 18.398
+        },
+        {
+          "id": "С06",
+          "positive_rank": 13,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 22.712
+        },
+        {
+          "id": "С07",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 21.323
+        },
+        {
+          "id": "С08",
+          "positive_rank": 3,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 19.312
+        },
+        {
+          "id": "С09",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 19.805
+        },
+        {
+          "id": "С10",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            4
+          ],
+          "has_expected_project": true,
+          "median_ms": 22.46
+        },
+        {
+          "id": "С11",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            4
+          ],
+          "has_expected_project": true,
+          "median_ms": 20.725
+        },
+        {
+          "id": "С12",
+          "positive_rank": 2,
+          "distractor_ranks": [
+            9
+          ],
+          "has_expected_project": true,
+          "median_ms": 18.822
+        },
+        {
+          "id": "С13",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            6
+          ],
+          "has_expected_project": true,
+          "median_ms": 21.477
+        },
+        {
+          "id": "С14",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 21.785
+        },
+        {
+          "id": "С15",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            6
+          ],
+          "has_expected_project": true,
+          "median_ms": 23.389
+        },
+        {
+          "id": "С16",
+          "positive_rank": 2,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": true,
+          "median_ms": 21.557
+        },
+        {
+          "id": "С17",
+          "positive_rank": null,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": false,
+          "median_ms": 18.597
+        },
+        {
+          "id": "С18",
+          "positive_rank": null,
+          "distractor_ranks": [
+            5
+          ],
+          "has_expected_project": false,
+          "median_ms": 25.186
+        },
+        {
+          "id": "С19",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 23.111
+        },
+        {
+          "id": "С20",
+          "positive_rank": null,
+          "distractor_ranks": [
+            14,
+            6
+          ],
+          "has_expected_project": false,
+          "median_ms": 20.858
+        }
+      ]
+    },
+    "reranker_20": {
+      "summary": {
+        "positive_cases": 16,
+        "top1": 16,
+        "top5": 16,
+        "mrr_at_10": 1.0,
+        "contrast_cases": 8,
+        "target_above_distractor_in_top10": 8,
+        "cases_without_confirmed_analog": 4,
+        "marked_distractor_top5_without_confirmed_analog": 3,
+        "median_ms": 2961.419
+      },
+      "cases": [
+        {
+          "id": "С01",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 2853.798
+        },
+        {
+          "id": "С02",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 2711.19
+        },
+        {
+          "id": "С03",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 3133.031
+        },
+        {
+          "id": "С04",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 2865.222
+        },
+        {
+          "id": "С05",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 2626.086
+        },
+        {
+          "id": "С06",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 2936.957
+        },
+        {
+          "id": "С07",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 3089.733
+        },
+        {
+          "id": "С08",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 3010.475
+        },
+        {
+          "id": "С09",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            5
+          ],
+          "has_expected_project": true,
+          "median_ms": 2948.192
+        },
+        {
+          "id": "С10",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 2978.147
+        },
+        {
+          "id": "С11",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 2917.426
+        },
+        {
+          "id": "С12",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 2872.617
+        },
+        {
+          "id": "С13",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            6
+          ],
+          "has_expected_project": true,
+          "median_ms": 2790.027
+        },
+        {
+          "id": "С14",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 3270.87
+        },
+        {
+          "id": "С15",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 3264.302
+        },
+        {
+          "id": "С16",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 2825.403
+        },
+        {
+          "id": "С17",
+          "positive_rank": null,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": false,
+          "median_ms": 2974.647
+        },
+        {
+          "id": "С18",
+          "positive_rank": null,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": false,
+          "median_ms": 3024.424
+        },
+        {
+          "id": "С19",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 3349.425
+        },
+        {
+          "id": "С20",
+          "positive_rank": null,
+          "distractor_ranks": [
+            8,
+            4
+          ],
+          "has_expected_project": false,
+          "median_ms": 3069.397
+        }
+      ]
+    },
+    "reranker_10": {
+      "summary": {
+        "positive_cases": 16,
+        "top1": 16,
+        "top5": 16,
+        "mrr_at_10": 1.0,
+        "contrast_cases": 8,
+        "target_above_distractor_in_top10": 8,
+        "cases_without_confirmed_analog": 4,
+        "marked_distractor_top5_without_confirmed_analog": 2,
+        "median_ms": 1433.523
+      },
+      "cases": [
+        {
+          "id": "С01",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 1422.843
+        },
+        {
+          "id": "С02",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 1284.152
+        },
+        {
+          "id": "С03",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 1457.909
+        },
+        {
+          "id": "С04",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 1478.224
+        },
+        {
+          "id": "С05",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 1222.394
+        },
+        {
+          "id": "С06",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 1322.973
+        },
+        {
+          "id": "С07",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 1292.419
+        },
+        {
+          "id": "С08",
+          "positive_rank": 1,
+          "distractor_ranks": [],
+          "has_expected_project": true,
+          "median_ms": 1341.999
+        },
+        {
+          "id": "С09",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            5
+          ],
+          "has_expected_project": true,
+          "median_ms": 1605.07
+        },
+        {
+          "id": "С10",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 1353.824
+        },
+        {
+          "id": "С11",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 1444.202
+        },
+        {
+          "id": "С12",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            3
+          ],
+          "has_expected_project": true,
+          "median_ms": 1360.684
+        },
+        {
+          "id": "С13",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            5
+          ],
+          "has_expected_project": true,
+          "median_ms": 1444.606
+        },
+        {
+          "id": "С14",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            null
+          ],
+          "has_expected_project": true,
+          "median_ms": 1606.293
+        },
+        {
+          "id": "С15",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 1564.403
+        },
+        {
+          "id": "С16",
+          "positive_rank": 1,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": true,
+          "median_ms": 1400.374
+        },
+        {
+          "id": "С17",
+          "positive_rank": null,
+          "distractor_ranks": [
+            1
+          ],
+          "has_expected_project": false,
+          "median_ms": 1470.972
+        },
+        {
+          "id": "С18",
+          "positive_rank": null,
+          "distractor_ranks": [
+            2
+          ],
+          "has_expected_project": false,
+          "median_ms": 1667.286
+        },
+        {
+          "id": "С19",
+          "positive_rank": null,
+          "distractor_ranks": [
+            null,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 1695.618
+        },
+        {
+          "id": "С20",
+          "positive_rank": null,
+          "distractor_ranks": [
+            6,
+            null
+          ],
+          "has_expected_project": false,
+          "median_ms": 1310.317
+        }
+      ]
+    }
+  }
+}
