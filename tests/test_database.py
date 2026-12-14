@@ -50,6 +50,21 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual((robot["annotation_origin"], robot["program"]), ("original", "Мехатроника"))
         self.assertEqual((drone["annotation"], drone["annotation_origin"]), (None, "missing"))
 
+    def test_optional_project_annotation_is_searchable_and_survives_import(self):
+        with connect(self.db) as db:
+            db.execute("ALTER TABLE project ADD COLUMN annotation TEXT")
+            db.execute("ALTER TABLE project ADD COLUMN annotation_source TEXT")
+            db.execute("UPDATE project SET annotation = ?, annotation_source = ? WHERE id = 'P1'",
+                       ("Lidar navigation", "llm_card_fields"))
+        import_archive(self.db, archive(ROBOT, DRONE))
+        corpus = load_corpus(MAPPING, self.root)
+        robot, drone = corpus.topics
+        self.assertEqual(robot.annotation_origin, "generated")
+        self.assertTrue(robot.annotation.startswith("Lidar navigation\n"))
+        self.assertIn(ROBOT["cards"][1]["goal"], robot.text)
+        self.assertIsNone(drone.annotation)
+        self.assertEqual([hit["id"] for hit in SearchPipeline(corpus).search("lidar")["hits"]], ["P1"])
+
     def test_search_over_database_finds_card_text_and_every_year(self):
         pipeline = SearchPipeline(load_corpus(MAPPING, self.root), candidate_limit=5, top_k=5)
         self.assertEqual([h["id"] for h in pipeline.search("кинематики")["hits"]], ["P1"])
