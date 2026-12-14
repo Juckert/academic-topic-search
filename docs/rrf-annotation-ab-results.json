@@ -1,0 +1,293 @@
+{
+  "inputs": {
+    "original": "4d7994c1ab4f11ae70f4a70d05339d64c0e729a15045a486ac20d1308fbb1503",
+    "annotated": "b87c886250d778770446247db2860c99e6534e08f61c8151d310d7e37bff4711",
+    "cases": "2f92d53a58784c1160c53a1349513582cd415518f4fb4f164a0030b094772bf9"
+  },
+  "projects": 241,
+  "repetitions": 3,
+  "profile": {
+    "corpus_config": "configs/corpus.json",
+    "method": "hybrid",
+    "pipeline_version": "hybrid-2",
+    "bm25_config": "configs/bm25-russian.json",
+    "dense_config": "configs/dense-e5.json",
+    "rrf_config": "configs/hybrid-rrf.json",
+    "similarity_config": null,
+    "reranker_config": null,
+    "candidate_limit": 20,
+    "top_k": 5,
+    "threshold": null
+  },
+  "model": {
+    "model_id": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "device": "cpu",
+    "threads": 4,
+    "max_length": 512
+  },
+  "bm25": {
+    "k1": 1.5,
+    "b": 0.75,
+    "tokenizer": "russian_stems"
+  },
+  "rrf": {
+    "rrf_k": 10,
+    "candidate_depth": 50,
+    "weights": [
+      1.0,
+      2.0
+    ],
+    "tie_break": "document_id_ascending"
+  },
+  "summary": {
+    "original": {
+      "positive_cases": 16,
+      "top1": 11,
+      "top5": 15,
+      "mrr_at_10": 0.778125,
+      "target_above_distractor_in_top10": 7,
+      "marked_distractor_top5_without_confirmed_analog": 2,
+      "median_ms": 20.591
+    },
+    "annotated": {
+      "positive_cases": 16,
+      "top1": 16,
+      "top5": 16,
+      "mrr_at_10": 1.0,
+      "target_above_distractor_in_top10": 8,
+      "marked_distractor_top5_without_confirmed_analog": 3,
+      "median_ms": 20.834
+    }
+  },
+  "paired": {
+    "top1": {
+      "improved": 5,
+      "worsened": 0,
+      "exact_mcnemar_two_sided_p": 0.0625
+    },
+    "top5": {
+      "improved": 1,
+      "worsened": 0,
+      "exact_mcnemar_two_sided_p": 1.0
+    }
+  },
+  "cases": {
+    "original": {
+      "С01": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С02": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С03": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С04": {
+        "rank": 2,
+        "distractor_ranks": []
+      },
+      "С05": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С06": {
+        "rank": null,
+        "distractor_ranks": []
+      },
+      "С07": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С08": {
+        "rank": 2,
+        "distractor_ranks": []
+      },
+      "С09": {
+        "rank": 1,
+        "distractor_ranks": [
+          3
+        ]
+      },
+      "С10": {
+        "rank": 4,
+        "distractor_ranks": [
+          null
+        ]
+      },
+      "С11": {
+        "rank": 1,
+        "distractor_ranks": [
+          6
+        ]
+      },
+      "С12": {
+        "rank": 1,
+        "distractor_ranks": [
+          null
+        ]
+      },
+      "С13": {
+        "rank": 1,
+        "distractor_ranks": [
+          4
+        ]
+      },
+      "С14": {
+        "rank": 1,
+        "distractor_ranks": [
+          null
+        ]
+      },
+      "С15": {
+        "rank": 5,
+        "distractor_ranks": [
+          1
+        ]
+      },
+      "С16": {
+        "rank": 1,
+        "distractor_ranks": [
+          2
+        ]
+      },
+      "С17": {
+        "rank": null,
+        "distractor_ranks": [
+          2
+        ]
+      },
+      "С18": {
+        "rank": null,
+        "distractor_ranks": [
+          1
+        ]
+      },
+      "С19": {
+        "rank": null,
+        "distractor_ranks": [
+          null,
+          null
+        ]
+      },
+      "С20": {
+        "rank": null,
+        "distractor_ranks": [
+          null,
+          null
+        ]
+      }
+    },
+    "annotated": {
+      "С01": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С02": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С03": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С04": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С05": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С06": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С07": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С08": {
+        "rank": 1,
+        "distractor_ranks": []
+      },
+      "С09": {
+        "rank": 1,
+        "distractor_ranks": [
+          3
+        ]
+      },
+      "С10": {
+        "rank": 1,
+        "distractor_ranks": [
+          7
+        ]
+      },
+      "С11": {
+        "rank": 1,
+        "distractor_ranks": [
+          3
+        ]
+      },
+      "С12": {
+        "rank": 1,
+        "distractor_ranks": [
+          2
+        ]
+      },
+      "С13": {
+        "rank": 1,
+        "distractor_ranks": [
+          2
+        ]
+      },
+      "С14": {
+        "rank": 1,
+        "distractor_ranks": [
+          null
+        ]
+      },
+      "С15": {
+        "rank": 1,
+        "distractor_ranks": [
+          2
+        ]
+      },
+      "С16": {
+        "rank": 1,
+        "distractor_ranks": [
+          2
+        ]
+      },
+      "С17": {
+        "rank": null,
+        "distractor_ranks": [
+          1
+        ]
+      },
+      "С18": {
+        "rank": null,
+        "distractor_ranks": [
+          1
+        ]
+      },
+      "С19": {
+        "rank": null,
+        "distractor_ranks": [
+          null,
+          null
+        ]
+      },
+      "С20": {
+        "rank": null,
+        "distractor_ranks": [
+          1,
+          null
+        ]
+      }
+    }
+  }
+}
