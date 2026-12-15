@@ -1,0 +1,415 @@
+{
+  "input_sha256": {
+    "archive": "b87c886250d778770446247db2860c99e6534e08f61c8151d310d7e37bff4711",
+    "original": "4d7994c1ab4f11ae70f4a70d05339d64c0e729a15045a486ac20d1308fbb1503",
+    "content_cases": "2f92d53a58784c1160c53a1349513582cd415518f4fb4f164a0030b094772bf9",
+    "challenge_cases": "0892a0875aa95e87e21d7923fe75daf799a4a0cf15e792169644ba8c580ea5d0"
+  },
+  "search_text": "annotated",
+  "total_cases": 40,
+  "domain_assignment": "post_hoc_by_primary_query_task",
+  "by_domain": {
+    "Инженерия, производство и энергетика": {
+      "case_ids": [
+        "С08",
+        "С09",
+        "С12",
+        "С14",
+        "С19",
+        "С20",
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H13",
+        "H14",
+        "H15",
+        "H16",
+        "H17",
+        "H19"
+      ],
+      "positive": 14,
+      "without_confirmed_analog": 4,
+      "methods": {
+        "bm25_stems": {
+          "top1": 13,
+          "top5": 13,
+          "mrr_at_10": 0.9285714285714286,
+          "marked_top5_without_confirmed_analog": 2
+        },
+        "e5": {
+          "top1": 12,
+          "top5": 13,
+          "mrr_at_10": 0.8714285714285714,
+          "marked_top5_without_confirmed_analog": 1
+        },
+        "rrf": {
+          "top1": 12,
+          "top5": 13,
+          "mrr_at_10": 0.8809523809523809,
+          "marked_top5_without_confirmed_analog": 2
+        },
+        "reranker": {
+          "top1": 13,
+          "top5": 13,
+          "mrr_at_10": 0.9285714285714286,
+          "marked_top5_without_confirmed_analog": 1
+        }
+      }
+    },
+    "ПО и анализ данных": {
+      "case_ids": [
+        "С02",
+        "С03",
+        "С06",
+        "H10",
+        "H11",
+        "H12"
+      ],
+      "positive": 6,
+      "without_confirmed_analog": 0,
+      "methods": {
+        "bm25_stems": {
+          "top1": 5,
+          "top5": 6,
+          "mrr_at_10": 0.8666666666666667,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "e5": {
+          "top1": 4,
+          "top5": 6,
+          "mrr_at_10": 0.8333333333333334,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "rrf": {
+          "top1": 6,
+          "top5": 6,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "reranker": {
+          "top1": 6,
+          "top5": 6,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        }
+      }
+    },
+    "Образовательные сервисы": {
+      "case_ids": [
+        "С05",
+        "С07",
+        "С10",
+        "С13",
+        "С16"
+      ],
+      "positive": 5,
+      "without_confirmed_analog": 0,
+      "methods": {
+        "bm25_stems": {
+          "top1": 5,
+          "top5": 5,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "e5": {
+          "top1": 5,
+          "top5": 5,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "rrf": {
+          "top1": 5,
+          "top5": 5,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "reranker": {
+          "top1": 5,
+          "top5": 5,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        }
+      }
+    },
+    "Бизнес-процессы и документооборот": {
+      "case_ids": [
+        "С11",
+        "H07",
+        "H08",
+        "H09",
+        "H18"
+      ],
+      "positive": 4,
+      "without_confirmed_analog": 1,
+      "methods": {
+        "bm25_stems": {
+          "top1": 4,
+          "top5": 4,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 1
+        },
+        "e5": {
+          "top1": 4,
+          "top5": 4,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 1
+        },
+        "rrf": {
+          "top1": 4,
+          "top5": 4,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 1
+        },
+        "reranker": {
+          "top1": 4,
+          "top5": 4,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        }
+      }
+    },
+    "Доступность и медицина": {
+      "case_ids": [
+        "С01",
+        "С15",
+        "С18",
+        "H20"
+      ],
+      "positive": 2,
+      "without_confirmed_analog": 2,
+      "methods": {
+        "bm25_stems": {
+          "top1": 1,
+          "top5": 2,
+          "mrr_at_10": 0.6666666666666666,
+          "marked_top5_without_confirmed_analog": 1
+        },
+        "e5": {
+          "top1": 2,
+          "top5": 2,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 2
+        },
+        "rrf": {
+          "top1": 2,
+          "top5": 2,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 2
+        },
+        "reranker": {
+          "top1": 2,
+          "top5": 2,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 2
+        }
+      }
+    },
+    "Агротехнологии": {
+      "case_ids": [
+        "С04",
+        "С17"
+      ],
+      "positive": 1,
+      "without_confirmed_analog": 1,
+      "methods": {
+        "bm25_stems": {
+          "top1": 1,
+          "top5": 1,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 1
+        },
+        "e5": {
+          "top1": 1,
+          "top5": 1,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 1
+        },
+        "rrf": {
+          "top1": 1,
+          "top5": 1,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 1
+        },
+        "reranker": {
+          "top1": 1,
+          "top5": 1,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 1
+        }
+      }
+    }
+  },
+  "by_query_type": {
+    "Переформулировки по содержанию": {
+      "case_ids": [
+        "С01",
+        "С02",
+        "С03",
+        "С04",
+        "С05",
+        "С06",
+        "С07",
+        "С08"
+      ],
+      "positive": 8,
+      "without_confirmed_analog": 0,
+      "methods": {
+        "bm25_stems": {
+          "top1": 7,
+          "top5": 8,
+          "mrr_at_10": 0.9,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "e5": {
+          "top1": 7,
+          "top5": 8,
+          "mrr_at_10": 0.9375,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "rrf": {
+          "top1": 8,
+          "top5": 8,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "reranker": {
+          "top1": 8,
+          "top5": 8,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        }
+      }
+    },
+    "Различение близких карточек": {
+      "case_ids": [
+        "С09",
+        "С10",
+        "С11",
+        "С12",
+        "С13",
+        "С14",
+        "С15",
+        "С16",
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H08",
+        "H09",
+        "H10",
+        "H11",
+        "H12",
+        "H13",
+        "H14"
+      ],
+      "positive": 22,
+      "without_confirmed_analog": 0,
+      "methods": {
+        "bm25_stems": {
+          "top1": 20,
+          "top5": 21,
+          "mrr_at_10": 0.9242424242424242,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "e5": {
+          "top1": 19,
+          "top5": 21,
+          "mrr_at_10": 0.8954545454545455,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "rrf": {
+          "top1": 20,
+          "top5": 21,
+          "mrr_at_10": 0.9242424242424242,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "reranker": {
+          "top1": 21,
+          "top5": 21,
+          "mrr_at_10": 0.9545454545454546,
+          "marked_top5_without_confirmed_analog": 0
+        }
+      }
+    },
+    "Несколько ожидаемых работ": {
+      "case_ids": [
+        "H15",
+        "H16"
+      ],
+      "positive": 2,
+      "without_confirmed_analog": 0,
+      "methods": {
+        "bm25_stems": {
+          "top1": 2,
+          "top5": 2,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "e5": {
+          "top1": 2,
+          "top5": 2,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "rrf": {
+          "top1": 2,
+          "top5": 2,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        },
+        "reranker": {
+          "top1": 2,
+          "top5": 2,
+          "mrr_at_10": 1.0,
+          "marked_top5_without_confirmed_analog": 0
+        }
+      }
+    },
+    "Без подтверждённого аналога": {
+      "case_ids": [
+        "С17",
+        "С18",
+        "С19",
+        "С20",
+        "H17",
+        "H18",
+        "H19",
+        "H20"
+      ],
+      "positive": 0,
+      "without_confirmed_analog": 8,
+      "methods": {
+        "bm25_stems": {
+          "top1": 0,
+          "top5": 0,
+          "mrr_at_10": null,
+          "marked_top5_without_confirmed_analog": 5
+        },
+        "e5": {
+          "top1": 0,
+          "top5": 0,
+          "mrr_at_10": null,
+          "marked_top5_without_confirmed_analog": 5
+        },
+        "rrf": {
+          "top1": 0,
+          "top5": 0,
+          "mrr_at_10": null,
+          "marked_top5_without_confirmed_analog": 6
+        },
+        "reranker": {
+          "top1": 0,
+          "top5": 0,
+          "mrr_at_10": null,
+          "marked_top5_without_confirmed_analog": 4
+        }
+      }
+    }
+  }
+}
