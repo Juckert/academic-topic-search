@@ -134,7 +134,7 @@ def import_archive(path, data):
     with connect(path, create=True) as db:
         db.execute("""INSERT INTO dataset VALUES (1, ?, ?, ?) ON CONFLICT (only_row) DO UPDATE
                       SET id = excluded.id, version = excluded.version, imported_at = excluded.imported_at""", (*dataset, now()))
-        db.executemany("""INSERT INTO project VALUES (:id, :title, :actual_result) ON CONFLICT (id) DO UPDATE
+        db.executemany("""INSERT INTO project (id, title, actual_result) VALUES (:id, :title, :actual_result) ON CONFLICT (id) DO UPDATE
                           SET title = excluded.title, actual_result = coalesce(excluded.actual_result, actual_result)""", project_rows)
         # The main card may change, and a project may have only one at any moment.
         db.executemany("UPDATE card SET is_main = 0 WHERE project_id = :id", project_rows)
@@ -145,20 +145,33 @@ def import_archive(path, data):
             raise ValueError(f"Projects left without a main card: {', '.join(orphans)}")
 
 
-def load_records(path):
-    """One record per project for topic_search.corpus; the text comes from the main card."""
+def load_records(path, *, include_synthetic_annotations=False):
+    """Load main card text and optionally include synthetic project annotations."""
+    if type(include_synthetic_annotations) is not bool:
+        raise ValueError("include_synthetic_annotations must be boolean")
     labels = {"goal": "Цель", "result": "Результат", "description": "Описание"}
     with connect(path) as db:
         years = {}
         for row in db.execute("SELECT DISTINCT project_id, study_year FROM card ORDER BY study_year"):
             years.setdefault(row["project_id"], []).append(row["study_year"])
-        rows = db.execute("""SELECT p.id, p.title, c.goal, c.result, c.description, c.program, c.work_type
+        annotation_column = "NULL AS annotation"
+        if include_synthetic_annotations:
+            columns = {column["name"] for column in db.execute("PRAGMA table_info(project)")}
+            if "annotation" in columns:
+                annotation_column = "p.annotation"
+        rows = db.execute(f"""SELECT p.id, p.title, {annotation_column},
+                                    c.goal, c.result, c.description, c.program, c.work_type
                              FROM project AS p JOIN card AS c ON c.project_id = p.id AND c.is_main = 1 ORDER BY p.id""").fetchall()
     records = []
     for row in rows:
-        annotation = "\n".join(f"{labels[name]}: {row[name]}" for name in TEXT_FIELDS if row[name]) or None
+        synthetic = (row["annotation"] or "").strip()
+        parts = [f"{labels[name]}: {row[name]}" for name in TEXT_FIELDS if row[name]]
+        if synthetic:
+            parts.insert(0, synthetic)
+        annotation = "\n".join(parts) or None
+        origin = "generated" if synthetic else ("original" if annotation else "missing")
         records.append({"id": row["id"], "title": row["title"], "annotation": annotation,
-                        "annotation_origin": "original" if annotation else "missing", "year": years[row["id"]],
+                        "annotation_origin": origin, "year": years[row["id"]],
                         "department": None, "program": row["program"], "work_type": row["work_type"], "source_url": None})
     return records
 

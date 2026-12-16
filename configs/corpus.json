@@ -7,6 +7,7 @@
   "annotation_field": "annotation",
   "annotation_origin_field": "annotation_origin",
   "include_annotation": true,
+  "include_synthetic_annotations": false,
   "record_filter": {},
   "metadata_fields": {
     "year": "year",

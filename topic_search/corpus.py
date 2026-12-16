@@ -96,7 +96,9 @@ def load_corpus(config, root):
     suffix = path.suffix.lower()
     from topic_search import database  # imported here so that python -m topic_search.database is not loaded twice
     if suffix in database.SUFFIXES:
-        return from_records(database.load_records(path), config)
+        records = database.load_records(
+            path, include_synthetic_annotations=config.get("include_synthetic_annotations", False))
+        return from_records(records, config)
     with path.open(encoding="utf-8-sig", newline="") as stream:
         if suffix == ".json":
             records = json.load(stream)
