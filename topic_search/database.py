@@ -145,15 +145,20 @@ def import_archive(path, data):
             raise ValueError(f"Projects left without a main card: {', '.join(orphans)}")
 
 
-def load_records(path):
-    """Combine the optional synthetic project annotation with main card text."""
+def load_records(path, *, include_synthetic_annotations=False):
+    """Load main card text and optionally include synthetic project annotations."""
+    if type(include_synthetic_annotations) is not bool:
+        raise ValueError("include_synthetic_annotations must be boolean")
     labels = {"goal": "Цель", "result": "Результат", "description": "Описание"}
     with connect(path) as db:
         years = {}
         for row in db.execute("SELECT DISTINCT project_id, study_year FROM card ORDER BY study_year"):
             years.setdefault(row["project_id"], []).append(row["study_year"])
-        columns = {column["name"] for column in db.execute("PRAGMA table_info(project)")}
-        annotation_column = "p.annotation" if "annotation" in columns else "NULL AS annotation"
+        annotation_column = "NULL AS annotation"
+        if include_synthetic_annotations:
+            columns = {column["name"] for column in db.execute("PRAGMA table_info(project)")}
+            if "annotation" in columns:
+                annotation_column = "p.annotation"
         rows = db.execute(f"""SELECT p.id, p.title, {annotation_column},
                                     c.goal, c.result, c.description, c.program, c.work_type
                              FROM project AS p JOIN card AS c ON c.project_id = p.id AND c.is_main = 1 ORDER BY p.id""").fetchall()

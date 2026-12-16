@@ -50,20 +50,37 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual((robot["annotation_origin"], robot["program"]), ("original", "Мехатроника"))
         self.assertEqual((drone["annotation"], drone["annotation_origin"]), (None, "missing"))
 
-    def test_optional_project_annotation_is_searchable_and_survives_import(self):
+    def test_synthetic_annotations_can_be_enabled_and_survive_import(self):
         with connect(self.db) as db:
             db.execute("ALTER TABLE project ADD COLUMN annotation TEXT")
             db.execute("ALTER TABLE project ADD COLUMN annotation_source TEXT")
             db.execute("UPDATE project SET annotation = ?, annotation_source = ? WHERE id = 'P1'",
                        ("Lidar navigation", "llm_card_fields"))
         import_archive(self.db, archive(ROBOT, DRONE))
-        corpus = load_corpus(MAPPING, self.root)
+        self.assertEqual(load_corpus(MAPPING, self.root), load_corpus(
+            {**MAPPING, "include_synthetic_annotations": False}, self.root))
+        original = load_corpus(MAPPING, self.root)
+        robot = original.topics[0]
+        self.assertEqual(robot.annotation_origin, "original")
+        self.assertNotIn("Lidar navigation", robot.text)
+        self.assertEqual(SearchPipeline(original).search("lidar")["hits"], [])
+        self.assertEqual([hit["id"] for hit in SearchPipeline(original).search("кинематики")["hits"]], ["P1"])
+
+        corpus = load_corpus({**MAPPING, "include_synthetic_annotations": True}, self.root)
         robot, drone = corpus.topics
         self.assertEqual(robot.annotation_origin, "generated")
         self.assertTrue(robot.annotation.startswith("Lidar navigation\n"))
         self.assertIn(ROBOT["cards"][1]["goal"], robot.text)
         self.assertIsNone(drone.annotation)
         self.assertEqual([hit["id"] for hit in SearchPipeline(corpus).search("lidar")["hits"]], ["P1"])
+
+    def test_enabling_synthetic_annotations_supports_legacy_archives(self):
+        self.assertEqual(load_corpus(MAPPING, self.root), load_corpus(
+            {**MAPPING, "include_synthetic_annotations": True}, self.root))
+
+    def test_synthetic_annotations_switch_requires_a_boolean(self):
+        with self.assertRaisesRegex(ValueError, "include_synthetic_annotations must be boolean"):
+            load_corpus({**MAPPING, "include_synthetic_annotations": "false"}, self.root)
 
     def test_search_over_database_finds_card_text_and_every_year(self):
         pipeline = SearchPipeline(load_corpus(MAPPING, self.root), candidate_limit=5, top_k=5)

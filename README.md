@@ -35,9 +35,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m baseline.download_model
 ```
 
-Для основной версии положите исходную базу заказчика по пути `data/projects.sqlite`. Поиск учитывает название, цель, результат и описание карточки. Оставьте `include_annotation: true` в `configs/corpus.json`, чтобы индексировать исходные поля.
+Положите SQLite-архив по пути `data/projects.sqlite`. Штатный режим ищет по названию, цели, результату и описанию карточки. В `configs/corpus.json` параметр `include_synthetic_annotations` по умолчанию равен `false`.
 
-Для демонстрации эксперимента положите копию `projects_annotated.sqlite` по тому же пути в отдельной рабочей копии. Этот архив добавляет синтетические аннотации к исходным полям. [Как используются аннотации](docs/ANNOTATION_SEARCH.md)
+Для демонстрации обоих режимов один раз положите архив с колонкой `project.annotation` по этому же пути. Меняйте `include_synthetic_annotations` в `configs/corpus.json` и перезапускайте сервис. Оставьте `include_annotation: true` для поиска по исходным полям. [Инструкция по переключению](docs/ANNOTATION_SEARCH.md)
 
 Если готовой базы нет, её можно создать из таблицы Excel со столбцами «Учебный год» и «Название проекта».
 

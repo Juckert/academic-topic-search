@@ -52,10 +52,12 @@ def main():
     bm25_plain = read(ROOT/"configs/bm25.json")
     bm25_stems = read(ROOT/profile["bm25_config"])
     rrf_config = read(ROOT/profile["rrf_config"])
+    original_mapping = {**mapping, "path": str(paths["original"]), "include_synthetic_annotations": False}
+    annotated_mapping = {**mapping, "path": str(paths["archive"]), "include_synthetic_annotations": True}
     corpora = {
-        "titles":load_corpus({**mapping,"path":str(paths["original"]),"include_annotation":False},ROOT),
-        "original":load_corpus({**mapping,"path":str(paths["original"])},ROOT),
-        "annotated":load_corpus({**mapping,"path":str(paths["archive"])},ROOT),
+        "titles": load_corpus({**original_mapping, "include_annotation": False}, ROOT),
+        "original": load_corpus(original_mapping, ROOT),
+        "annotated": load_corpus(annotated_mapping, ROOT),
     }
     def identity(corpus):
         return [(d.id,d.title,d.metadata) for d in corpus.topics]
