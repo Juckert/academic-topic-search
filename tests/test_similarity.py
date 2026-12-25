@@ -66,8 +66,8 @@ class SimilarityScorerTests(unittest.TestCase):
         class Dense:
             index = VectorIndex(["a", "b", "c"], [[1, 0], [0, 1], [1, 1]])
 
-            def document_vectors(self, texts):
-                return np.array([[0, 1], [0, 1], [0, 1]], dtype=np.float32)
+            def build_index(self, documents, *, kind):
+                return VectorIndex([key for key, _ in documents], [[0, 1]] * len(documents))
 
             def query_vector(self, query):
                 return np.array([1, 0], dtype=np.float32)

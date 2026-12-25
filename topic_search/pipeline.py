@@ -63,7 +63,8 @@ class SearchPipeline:
         dense = None
         if method in ("dense", "hybrid"):
             from baseline.dense import DenseSearch
-            dense = DenseSearch([(d.id,d.text) for d in corpus.topics], model_config(config["dense_config"]))
+            dense = DenseSearch([(d.id,d.text) for d in corpus.topics], model_config(config["dense_config"]),
+                                archive_path=corpus.archive_path, synthetic=corpus.synthetic)
         reranker = None
         if config.get("reranker_config"):
             from topic_search.rerank import CrossEncoderReranker
@@ -91,7 +92,10 @@ class SearchPipeline:
     def refreshed(self):
         """The same service over the present contents of the corpus. Loaded models are reused; self stays usable."""
         corpus = load_corpus(json.loads((ROOT / self.config["corpus_config"]).read_text(encoding="utf-8-sig")), ROOT)
-        dense = self.dense.reindexed([(d.id,d.text) for d in corpus.topics]) if self.dense is not None else None
+        dense = None
+        if self.dense is not None:
+            dense = self.dense.reindexed([(d.id,d.text) for d in corpus.topics],
+                                         archive_path=corpus.archive_path, synthetic=corpus.synthetic)
         return self._assemble(self.config, corpus, dense, self.reranker)
 
     def runtime_info(self):

@@ -55,6 +55,57 @@ class DenseTests(unittest.TestCase):
             self.assertEqual(len(calls), 4)
             self.assertFalse(list(Path(folder).glob("*.tmp")))
 
+    def test_project_embeddings_survive_restart_and_follow_project_changes(self):
+        import tempfile
+        from pathlib import Path
+        import numpy as np
+        from baseline.dense import DenseSearch
+        from topic_search.database import add_cards, connect, create, remove_project
+
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "projects.sqlite"
+            create(db)
+            pid = add_cards(db, [{"title": "Проект", "study_year": 2025}], "site")[0]["project_id"]
+            calls = []
+
+            def model():
+                search = object.__new__(DenseSearch)
+                search.archive_path, search.synthetic = db, False
+                search.config = {"document_prefix": "passage: ", "max_length": 8, "pooling": "mean",
+                                 "dimensions": 2, "model_id": "test", "revision": "1", "normalize": True}
+                search.model_manifest = {"sha256": {"model": "1"}}
+                search.encode = lambda texts, prefix: calls.extend(texts) or np.ones((len(texts), 2), dtype=np.float32)
+                return search
+
+            search = model()
+            docs = [(pid, "Проект")]
+            search.build_index(docs)
+            search.build_index(docs, kind="title")
+            search = model()
+            search.build_index(docs)
+            self.assertEqual(calls, ["Проект"])
+            search.build_index([(pid, "Проект с целью")])
+            search.build_index(docs, kind="title")
+            self.assertEqual(calls, ["Проект", "Проект с целью"])
+            search.synthetic = True
+            search.build_index([(pid, "Проект с аннотацией")])
+            search.synthetic = False
+            search.build_index([(pid, "Проект с целью")])
+            self.assertEqual(len(calls), 3)
+            search.config["max_length"] = 16
+            search.build_index(docs)
+            search.config["revision"] = "2"
+            search.build_index(docs)
+            self.assertEqual(len(calls), 5)
+            with connect(db) as con:
+                self.assertEqual(con.execute("SELECT count(*) FROM project_embedding").fetchone()[0], 3)
+                con.execute("UPDATE project_embedding SET vector = zeroblob(8) WHERE kind = 'card'")
+            search.build_index(docs)
+            self.assertEqual(len(calls), 6)
+            remove_project(db, pid)
+            with connect(db) as con:
+                self.assertEqual(con.execute("SELECT count(*) FROM project_embedding").fetchone()[0], 0)
+
     def test_query_is_encoded_once_for_search_and_similarity(self):
         import numpy as np
         from baseline.dense import DenseSearch, VectorIndex

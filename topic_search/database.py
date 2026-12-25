@@ -4,7 +4,7 @@ python -m topic_search.database import projects.json
 python -m topic_search.database add projects.xlsx [--dry-run]
 python -m topic_search.database stats
 
-The tables are described in schema.sql, the import format in docs/DATABASE.md.
+The tables are described in schema.sql and embeddings.sql, the import format in docs/DATABASE.md.
 """
 
 import argparse
@@ -18,9 +18,13 @@ from pathlib import Path
 
 from baseline.search import tokenize
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 # How to bring an older database up to date, by its version.
-MIGRATIONS = {1: "ALTER TABLE card ADD COLUMN added_at TEXT;"}
+EMBEDDINGS = Path(__file__).with_name("embeddings.sql").read_text(encoding="utf-8")
+MIGRATIONS = {
+    1: "ALTER TABLE card ADD COLUMN added_at TEXT;",
+    2: EMBEDDINGS,
+}
 SCHEMA = Path(__file__).with_name("schema.sql")
 SUFFIXES = (".sqlite", ".sqlite3", ".db")
 VERDICTS = ("analog", "development", "not_analog")
@@ -48,7 +52,8 @@ def connect(path, *, create=False):
         version = connection.execute("PRAGMA user_version").fetchone()[0]
         if version == 0 and create:
             # executescript commits on its own, so the schema goes in together with its version.
-            connection.executescript(f"BEGIN;{SCHEMA.read_text(encoding='utf-8')}PRAGMA user_version = {SCHEMA_VERSION};COMMIT;")
+            schema = SCHEMA.read_text(encoding="utf-8") + "\n" + EMBEDDINGS
+            connection.executescript(f"BEGIN;{schema}PRAGMA user_version = {SCHEMA_VERSION};COMMIT;")
             version = SCHEMA_VERSION
         while version in MIGRATIONS:
             connection.executescript(f"BEGIN;{MIGRATIONS[version]}PRAGMA user_version = {version + 1};COMMIT;")

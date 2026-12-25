@@ -13,13 +13,12 @@ class SimilarityScorer:
     score_type = "similarity"
 
     def __init__(self, dense, topics, config):
-        from baseline.dense import VectorIndex
         high, review = config["high"], config["review"]
         if not all(type(v) in (int, float) and math.isfinite(v) for v in (high, review)) or not review < high:
             raise ValueError("Similarity thresholds must be finite numbers, review < high")
         self.high, self.review = high, review
         self.dense, self.size = dense, len(topics)
-        self.titles = VectorIndex([t.id for t in topics], dense.document_vectors([t.title for t in topics]))
+        self.titles = dense.build_index([(t.id, t.title) for t in topics], kind="title")
 
     def score(self, query, ids):
         vector = self.dense.query_vector(query)

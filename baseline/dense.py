@@ -46,12 +46,14 @@ class VectorIndex:
 
 
 class DenseSearch:
-    def __init__(self, documents, config):
+    def __init__(self, documents, config, *, archive_path=None, synthetic=False):
         if config["pooling"] != "attention_mask_mean" or not config["normalize"]:
             raise ValueError("Normalized mean pooling is required")
         if config["search"] != "exact_cosine":
             raise ValueError("Only exact cosine search supported")
         self.config = config
+        self.archive_path = archive_path
+        self.synthetic = synthetic
         self.query_encoding_ms = 0.0
         self.ranking_ms = 0.0
         self.query_count = 0
@@ -81,17 +83,26 @@ class DenseSearch:
         self.index = self.build_index(documents)
         self.index_ms = (time.perf_counter() - start) * 1000
 
-    def build_index(self, documents):
-        return VectorIndex([doc_id for doc_id, _ in documents], self.document_vectors([text for _, text in documents]))
+    def build_index(self, documents, *, kind="card"):
+        ids, texts = zip(*documents)
+        if self.archive_path is None:
+            return VectorIndex(ids, self.document_vectors(texts))
+        from topic_search.embeddings import archive_vectors
+        if kind == "card" and self.synthetic:
+            kind = "annotated"
+        vectors = archive_vectors(self.archive_path, kind, ids, texts, self.config, self.model_manifest, self.encode)
+        return VectorIndex(ids, vectors)
 
-    def reindexed(self, documents):
+    def reindexed(self, documents, *, archive_path=None, synthetic=False):
         """The same loaded model over other documents."""
         other = copy.copy(self)
-        other.index = self.build_index(documents)
+        other.archive_path = archive_path
+        other.synthetic = synthetic
+        other.index = other.build_index(documents)
         return other
 
     def document_vectors(self, texts):
-        """Encode documents; with cache_dir, only those this model has not seen with these settings."""
+        """File cache for standalone experiments without a SQLite archive."""
         prefix = self.config["document_prefix"]
         if not self.config.get("cache_dir"):
             return self.encode(texts, prefix)

@@ -218,6 +218,15 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual([(p["title"], p["removable"]) for p in list_projects(old)], [("Старый проект", None)])
         self.assertEqual(add_cards(old, [{"title": "Новый", "study_year": 2026}], "site")[0]["project_id"], "P002")
 
+    def test_v2_upgrade_preserves_projects_and_creates_embedding_table(self):
+        with connect(self.db) as db:
+            db.execute("DROP TABLE project_embedding")
+            db.execute("PRAGMA user_version = 2")
+        self.assertEqual(len(load_records(self.db)), 2)
+        with connect(self.db) as db:
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM project_embedding").fetchone()[0], 0)
+
     def test_empty_archive_accepts_cards(self):
         path = self.root / "new" / "archive.sqlite"
         create(path)

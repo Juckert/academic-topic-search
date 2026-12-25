@@ -3,7 +3,7 @@
 import csv
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 ANNOTATION_ORIGINS = ("original", "generated", "unknown", "missing")
@@ -25,6 +25,8 @@ class Corpus:
     metadata_fields: tuple
     input_count: int
     excluded_count: int
+    archive_path: Path | None = field(default=None, compare=False)
+    synthetic: bool = field(default=False, compare=False)
 
 
 def from_records(records, config):
@@ -98,7 +100,8 @@ def load_corpus(config, root):
     if suffix in database.SUFFIXES:
         records = database.load_records(
             path, include_synthetic_annotations=config.get("include_synthetic_annotations", False))
-        return from_records(records, config)
+        return replace(from_records(records, config), archive_path=path,
+                       synthetic=config.get("include_synthetic_annotations", False))
     with path.open(encoding="utf-8-sig", newline="") as stream:
         if suffix == ".json":
             records = json.load(stream)

@@ -8,6 +8,12 @@ dist/
 
 # Local data and results
 data/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
 results/
 checks/
 experiments/
